@@ -14,7 +14,6 @@
 <div class="top-utility-bar">
     <button class="top-bar-btn btn-track-parcel" onclick="openTrackingModal()">📦 পার্সেল ট্র্যাকিং</button>
     <div class="top-bar-right-group" id="customer-auth-controls">
-        <a href="admin.html" class="top-bar-btn btn-admin-link">⚙️ অ্যাডমিন</a>
         <button class="top-bar-btn btn-customer-auth" onclick="openCustomerAuthModal('login')">🔐 লগইন / সাইন আপ</button>
     </div>
 </div>
@@ -501,16 +500,13 @@ function openOrderForm() {
 
 function renderCustomerBar() {
     const container = document.getElementById('customer-auth-controls');
-    const adminBtnHtml = `<a href="admin.html" class="top-bar-btn btn-admin-link">⚙️ অ্যাডমিন</a>`;
     if (loggedInCustomer) {
         container.innerHTML = `
-            ${adminBtnHtml}
             <span class="customer-badge-text">👋 ${loggedInCustomer.full_name}</span>
             <button class="top-bar-btn btn-customer-logout" onclick="handleCustomerLogout()">লগআউট</button>
         `;
     } else {
         container.innerHTML = `
-            ${adminBtnHtml}
             <button class="top-bar-btn btn-customer-auth" onclick="openCustomerAuthModal('login')">🔐 লগইন / সাইন আপ</button>
         `;
     }
@@ -639,7 +635,7 @@ function renderProducts() {
     grid.innerHTML = '';
 
     if (!productsData.length) {
-        grid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding: 30px; background: var(--card-bg); border-radius: var(--radius); border: 1px solid var(--border-color);">কোনো প্রোডাক্ট যুক্ত নেই। <a href="admin.html">অ্যাডমিন প্যানেল</a> থেকে নতুন প্রোডাক্ট যুক্ত করুন।</div>`;
+        grid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding: 30px; background: var(--card-bg); border-radius: var(--radius); border: 1px solid var(--border-color);">কোনো প্রোডাক্ট যুক্ত নেই। অ্যাডমিন প্যানেল থেকে নতুন প্রোডাক্ট যুক্ত করুন।</div>`;
         return;
     }
 
