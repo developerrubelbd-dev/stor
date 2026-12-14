@@ -1,322 +1,1285 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>অ্যাডমিন প্যানেল — প্রোডাক্ট ও স্টোর ম্যানেজমেন্ট</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <title>অ্যাডমিন ড্যাশবোর্ড</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        .admin-shell { max-width: 980px; margin: 20px auto; padding: 0 16px; }
-        .admin-card { background: #ffffff; color: #1e293b; border-radius: 12px; padding: 22px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; margin-bottom: 24px; }
-        .admin-heading { font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 14px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
-        .admin-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-        .admin-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-        .admin-field.full { grid-column: 1 / -1; }
-        .admin-field label { font-size: 13.5px; font-weight: 700; color: #334155; }
-        .admin-field input, .admin-field textarea, .admin-field select { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #f8fafc; color: #0f172a; }
-        .color-img-row { display: grid; grid-template-columns: 140px 1fr auto; gap: 8px; margin-bottom: 8px; align-items: center; }
-        .btn-green { background: #059669; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; }
-        .btn-blue { background: #0284c7; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
-        .btn-amber { background: #f59e0b; color: #0f172a; border: none; padding: 7px 12px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
-        .btn-red { background: #dc2626; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; }
-        .prod-row-card { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; margin-bottom: 10px; flex-wrap: wrap; }
-        .status-toast { background: #dcfce7; color: #166534; padding: 10px 14px; border-radius: 8px; font-weight: 700; margin-bottom: 12px; display: none; }
-        @media (max-width: 600px) {
-            .admin-grid-2 { grid-template-columns: 1fr; }
-            .color-img-row { grid-template-columns: 1fr; }
+        * { box-sizing: border-box; font-family: 'Hind Siliguri', sans-serif; margin: 0; padding: 0; }
+        body { background: #f3f4f6; color: #1e293b; min-height: 100vh; }
+
+        .login-wrap { background: #0f172a; display: flex; align-items: center; justify-content: center; height: 100vh; padding: 16px; }
+        .login-card { background: #fff; padding: 35px; border-radius: 12px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 20px 30px rgba(0,0,0,0.3); }
+        .login-card h2 { color: #7f1d1d; margin-bottom: 10px; }
+        .login-card input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin: 8px 0; font-size: 16px; }
+        .login-card button { width: 100%; background: #dc2626; color: white; border: none; padding: 12px; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+        .err { color: #dc2626; font-weight: 600; margin-bottom: 10px; }
+
+        .topbar { background: #2d3436; color: #fff; height: 60px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        .topbar-left { display: flex; align-items: center; gap: 12px; }
+        .menu-toggle-btn { background: transparent; border: none; color: #fff; width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .menu-toggle-btn svg { width: 22px; height: 22px; }
+        .brand-logo-img { height: 38px; max-width: 150px; object-fit: contain; background: #fff; border-radius: 6px; padding: 2px 6px; }
+        .brand-title-text { font-size: 17px; font-weight: 700; color: #fff; }
+        .topbar-right { display: flex; align-items: center; gap: 10px; }
+        .top-action-link { color: #fff; text-decoration: none; font-size: 13px; font-weight: 700; padding: 6px 11px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; border: none; cursor: pointer; }
+
+        .app-shell { display: flex; min-height: calc(100vh - 60px); position: relative; }
+        .sidebar { width: 265px; background: #090a0d; color: #cbd5e1; flex-shrink: 0; padding: 14px 0; transition: transform 0.25s ease; z-index: 950; }
+        .sidebar-heading { padding: 8px 18px 14px; font-size: 13px; font-weight: 700; color: #94a3b8; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .side-nav-btn { width: 100%; background: transparent; border: none; color: #cbd5e1; padding: 12px 18px; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; border-left: 3px solid transparent; transition: 0.2s; }
+        .side-nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+        .side-nav-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .side-nav-btn.active { background: rgba(255,255,255,0.1); color: #fff; border-left-color: #38bdf8; font-weight: 700; }
+
+        .sidebar-backdrop { display: none; position: fixed; inset: 60px 0 0 0; background: rgba(0,0,0,0.45); z-index: 900; }
+        .sidebar-backdrop.open { display: block; }
+
+        .main-content { flex: 1; padding: 20px; max-width: 100%; overflow-x: hidden; }
+        .page-heading-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+        .page-heading-title { font-size: 22px; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; }
+        .role-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+        .role-pill.main { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .role-pill.sub { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+
+        .stat-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 22px; }
+        .stat-card { background: #fff; border-radius: 10px; padding: 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; cursor: pointer; transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-2px); }
+        .stat-icon-circle { width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .stat-icon-circle svg { width: 26px; height: 26px; }
+        .stat-purple { background: #ede9fe; color: #7c3aed; }
+        .stat-green { background: #d1fae5; color: #059669; }
+        .stat-blue { background: #e0f2fe; color: #0284c7; }
+        .stat-amber { background: #fef3c7; color: #d97706; }
+        .stat-text-right { text-align: right; }
+        .stat-num { font-size: 26px; font-weight: 700; color: #1e293b; line-height: 1.1; }
+        .stat-label { font-size: 14px; color: #64748b; font-weight: 600; margin-top: 4px; }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        .alert-box { background: #dcfce7; border: 1px solid #22c55e; color: #166534; padding: 13px 18px; border-radius: 8px; margin-bottom: 18px; font-weight: 700; }
+        .err-box { background: #fee2e2; border: 1px solid #ef4444; color: #991b1b; padding: 13px 18px; border-radius: 8px; margin-bottom: 18px; font-weight: 700; }
+        .card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 22px; border: 1px solid #e2e8f0; }
+        .card-header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; }
+        .card-title { font-size: 18px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+
+        .orders-box-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+        .order-single-box { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 5px solid #0284c7; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.05); }
+        .order-single-box.is-sent { border-left-color: #059669; }
+        .order-single-box.is-cancelled { border-left-color: #dc2626; opacity: 0.9; }
+        .order-box-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding-bottom: 10px; border-bottom: 1px dashed #cbd5e1; }
+        .order-id-text { font-size: 15px; font-weight: 700; color: #0f172a; }
+        .order-time-text { font-size: 12px; color: #64748b; }
+        .order-box-section { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; font-size: 13.5px; line-height: 1.55; }
+        .order-section-label { font-size: 11.5px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
+        .order-total-row { display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 9px 12px; font-size: 14px; font-weight: 700; color: #1e3a8a; }
+        .order-box-actions { display: flex; flex-wrap: wrap; gap: 7px; padding-top: 6px; }
+
+        .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: #fff; }
+        .free-delivery-toggle-box { background: #ecfdf5; border: 1px solid #6ee7b7; padding: 12px 14px; border-radius: 8px; margin-top: 14px; display: flex; align-items: center; gap: 10px; }
+        .free-delivery-toggle-box input[type="checkbox"] { width: 18px; height: 18px; accent-color: #059669; cursor: pointer; }
+        .btn-save { background: #059669; color: white; border: none; padding: 11px 22px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 15px; margin-top: 15px; }
+        .btn-add-prod { background: #0f172a; color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+        .theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .theme-option-card { border: 2px solid #cbd5e1; border-radius: 10px; padding: 12px; cursor: pointer; display: flex; align-items: flex-start; gap: 10px; background: #f8fafc; transition: 0.2s; }
+        .theme-option-card.selected { border-color: #059669; background: #ecfdf5; }
+        .theme-swatch { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.2); margin-top: 2px; }
+
+        .prod-search-bar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+        .prod-search-bar input { flex: 1; min-width: 200px; padding: 10px 14px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+        .prod-search-bar button { background: #29b6f6; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .prod-table-head { display: grid; grid-template-columns: 74px 1.6fr 74px; gap: 10px; padding: 12px 14px; background: #eef2f6; border-radius: 8px; font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 10px; align-items: center; }
+        .products-serial-list { display: flex; flex-direction: column; gap: 12px; }
+        .prod-serial-row { border: 1.5px solid #e2e8f0; border-radius: 10px; background: #fff; box-shadow: 0 2px 6px rgba(15,23,42,0.04); overflow: hidden; }
+        .prod-serial-row.is-open { border-color: #0284c7; background: #f8fafc; }
+        .prod-row-summary { display: grid; grid-template-columns: 74px 1.6fr 74px; gap: 10px; padding: 14px; align-items: center; background: #fff; }
+        .prod-action-stack { display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; }
+        .prod-icon-btn { background: transparent; border: none; color: #475569; cursor: pointer; padding: 4px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
+        .prod-icon-btn.del:hover { background: #fee2e2; color: #dc2626; }
+        .prod-icon-btn svg { width: 18px; height: 18px; }
+        .prod-name-trigger { background: transparent; border: none; text-align: left; font-size: 15.5px; font-weight: 700; color: #1e293b; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+        .prod-sl-tag { font-size: 11.5px; color: #64748b; font-weight: 700; }
+        .prod-price-mini { font-size: 12.5px; color: #059669; font-weight: 700; }
+        .prod-thumb-circle { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; background: #f8fafc; display: block; margin: 0 auto; }
+        .prod-edit-card { display: none; border-top: 1.5px dashed #cbd5e1; padding: 16px; background: #f8fafc; }
+        .prod-serial-row.is-open .prod-edit-card { display: block; }
+        .prod-card-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px dashed #cbd5e1; gap: 8px; flex-wrap: wrap; }
+        .prod-box-section { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+        .prod-edit-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+        .img-row-item { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+        .img-row-item input[type="text"] { flex: 1; min-width: 140px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff; }
+        .btn-add-img { background: #0284c7; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .btn-rm-img { background: #ef4444; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .btn-collapse-box { background: #e2e8f0; color: #0f172a; border: none; padding: 6px 11px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+        th { background: #f8fafc; font-weight: 700; color: #0f172a; }
+        .btn-sf { background: #0284c7; color: white; padding: 6px 11px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 12px; display: inline-block; border: none; cursor: pointer; }
+        .btn-fraud { background: #7c3aed; color: white; border: none; padding: 6px 11px; border-radius: 6px; font-weight: 700; font-size: 12px; display: inline-block; cursor: pointer; }
+        .btn-edit { background: #f59e0b; color: #0f172a; border: none; padding: 6px 11px; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer; }
+        .btn-del { background: #dc2626; color: white; padding: 6px 11px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 12px; display: inline-block; border: none; cursor: pointer; }
+        .btn-del.locked { background: #94a3b8; color: #f8fafc; cursor: not-allowed; }
+        .badge { padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: 700; background: #e2e8f0; color: #1e293b; }
+        .badge-sent { background: #dcfce7; color: #166534; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 9999; }
+        .modal.active { display: flex; }
+        .modal-content { background: #fff; padding: 25px; border-radius: 12px; width: 92%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+        .fraud-summary-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+        .hidden { display: none !important; }
+
+        @media (max-width: 820px) {
+            .sidebar { position: fixed; top: 60px; left: 0; bottom: 0; transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .orders-box-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
-<body class="theme_crimson">
+<body>
 
-<div class="top-utility-bar">
-    <a href="index.html" class="top-bar-btn btn-track-parcel">🏠 মূল স্টোরে ফিরুন</a>
-    <div class="top-bar-right-group">
-        <button type="button" class="top-bar-btn btn-customer-auth" onclick="openAdminProductFormSection()">+ নতুন প্রোডাক্ট</button>
+<div id="login-view" class="login-wrap">
+    <div class="login-card">
+        <h2>অ্যাডমিন লগইন</h2>
+        <p style="color:#64748b; font-size:14px;">ড্যাশবোর্ডে প্রবেশ করতে ইমেইল/ইউজারনেম ও পাসওয়ার্ড দিন</p>
+        <div id="login-err" class="err"></div>
+        <form onsubmit="handleAdminLogin(event)">
+            <input type="text" id="login-username" placeholder="অ্যাডমিন ইমেইল বা ইউজারনেম লিখুন" autofocus>
+            <input type="password" id="login-password" placeholder="অ্যাডমিন পাসওয়ার্ড লিখুন" required>
+            <button type="submit">লগইন করুন</button>
+        </form>
+        <div style="margin-top:15px;"><a href="../index.html" style="color:#059669; text-decoration:none; font-weight:600;">← ওয়েবসাইটে যান</a></div>
     </div>
 </div>
 
-<div class="admin-shell">
-    <div class="admin-card" id="admin-product-section">
-        <div class="admin-heading">👕 প্রোডাক্ট যোগ, এডিট ও রিমুভ (পোশাক / যেকোনো পণ্য)</div>
-        <div id="admin-toast" class="status-toast"></div>
+<div id="dashboard-view" class="hidden">
+    <div class="topbar">
+        <div class="topbar-left">
+            <button type="button" class="menu-toggle-btn" onclick="toggleSidebar()" aria-label="Menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <img id="adm-top-logo" src="" alt="Logo" class="brand-logo-img">
+            <span class="brand-title-text" id="adm-top-title">অ্যাডমিন ড্যাশবোর্ড</span>
+        </div>
+        <div class="topbar-right">
+            <a href="../index.html" class="top-action-link" style="background:#059669;">ওয়েবসাইট</a>
+            <button type="button" onclick="handleAdminLogout()" class="top-action-link" style="background:#dc2626;">লগআউট</button>
+        </div>
+    </div>
 
-        <form id="admin-prod-form" onsubmit="handleSaveProduct(event)">
-            <input type="hidden" id="edit-prod-id" value="">
-            <div class="admin-grid-2">
-                <div class="admin-field">
-                    <label>প্রোডাক্টের নাম *</label>
-                    <input type="text" id="prod-title" placeholder="যেমন: প্রিমিয়াম কটন শার্ট / পাঞ্জাবি" required>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-heading"><span>অ্যাডমিন ড্যাশবোর্ড</span></div>
+            <button type="button" id="side-btn-orders" class="side-nav-btn active" onclick="switchAdminTab('orders')"><span>১. অর্ডার ও ফল্ট চেকার</span></button>
+            <button type="button" id="side-btn-products" class="side-nav-btn" onclick="switchAdminTab('products')"><span>২. প্রোডাক্ট ম্যানেজ</span></button>
+            <button type="button" id="side-btn-theme_brand" class="side-nav-btn" onclick="switchAdminTab('theme_brand')"><span>৩. ১০টি থিম ও লোগো</span></button>
+            <button type="button" id="side-btn-delivery" class="side-nav-btn" onclick="switchAdminTab('delivery')"><span>৪. ডেলিভারি ও কুলডাউন</span></button>
+            <button type="button" id="side-btn-payment" class="side-nav-btn" onclick="switchAdminTab('payment')"><span>৫. হটলাইন ও পেমেন্ট</span></button>
+            <button type="button" id="side-btn-faq" class="side-nav-btn" onclick="switchAdminTab('faq')"><span>৬. FAQ সেকশন</span></button>
+            <button type="button" id="side-btn-pixels" class="side-nav-btn" onclick="switchAdminTab('pixels')"><span>৭. পিক্সেল ও অ্যানালিটিক্স</span></button>
+            <button type="button" id="side-btn-telegram" class="side-nav-btn" onclick="switchAdminTab('telegram')"><span>৮. টেলিগ্রাম বট আইডি</span></button>
+            <button type="button" id="side-btn-steadfast" class="side-nav-btn" onclick="switchAdminTab('steadfast')"><span>৯. Steadfast API ও নোট</span></button>
+            <button type="button" id="side-btn-ip_block" class="side-nav-btn" onclick="switchAdminTab('ip_block')"><span>১০. IP ব্লক তালিকা</span></button>
+            <button type="button" id="side-btn-password" class="side-nav-btn" onclick="switchAdminTab('password')"><span>১১. অ্যাডমিন ও পাসওয়ার্ড</span></button>
+            <button type="button" id="side-btn-social_links" class="side-nav-btn" onclick="switchAdminTab('social_links')"><span>১২. হোয়াটসঅ্যাপ ও সোশ্যাল লিংক</span></button>
+            <button type="button" id="side-btn-footer_policies" class="side-nav-btn" onclick="switchAdminTab('footer_policies')"><span>১৩. ফুটার পলিসি ও এবাউট</span></button>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-heading-bar">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <h1 class="page-heading-title">অ্যাডমিন ড্যাশবোর্ড</h1>
+                    <span id="role-pill-badge" class="role-pill main">✓ মেইন অ্যাডমিন</span>
                 </div>
-                <div class="admin-field">
-                    <label>অফার প্রাইজ (টাকায়) *</label>
-                    <input type="number" id="prod-price" placeholder="যেমন: 850" min="1" required>
+                <span style="font-size:13px; color:#64748b; font-weight:600;" id="adm-status-summary"></span>
+            </div>
+
+            <div class="stat-cards-grid">
+                <div class="stat-card" onclick="switchAdminTab('orders')">
+                    <div class="stat-icon-circle stat-purple">🛒</div>
+                    <div class="stat-text-right">
+                        <div class="stat-num" id="stat-total-orders">0</div>
+                        <div class="stat-label">মোট অর্ডার</div>
+                    </div>
                 </div>
-                <div class="admin-field">
-                    <label>রেগুলার প্রাইজ (ঐচ্ছিক, ডিসকাউন্ট দেখাতে)</label>
-                    <input type="number" id="prod-regular" placeholder="যেমন: 1150" min="0">
+                <div class="stat-card" onclick="switchAdminTab('orders')">
+                    <div class="stat-icon-circle stat-green">🛍️</div>
+                    <div class="stat-text-right">
+                        <div class="stat-num" id="stat-today-orders">0</div>
+                        <div class="stat-label">আজকের অর্ডার</div>
+                    </div>
                 </div>
-                <div class="admin-field">
-                    <label>সাইজসমূহ (কমা দিয়ে আলাদা লিখুন)</label>
-                    <input type="text" id="prod-sizes" placeholder="যেমন: S, M, L, XL, XXL অথবা ফ্রি সাইজ">
+                <div class="stat-card" onclick="switchAdminTab('products')">
+                    <div class="stat-icon-circle stat-blue">📦</div>
+                    <div class="stat-text-right">
+                        <div class="stat-num" id="stat-total-products">0</div>
+                        <div class="stat-label">প্রোডাক্ট</div>
+                    </div>
                 </div>
-                <div class="admin-field full">
-                    <label>ডেসক্রিপশন (অপশনাল — খালি রাখলে কার্ডে দেখাবে না)</label>
-                    <textarea id="prod-desc" rows="2" placeholder="পোশাকের ফেব্রিক্স, ফিট বা বিশেষ বৈশিষ্ট্য লিখুন (ঐচ্ছিক)"></textarea>
-                </div>
-                <div class="admin-field full">
-                    <label>কালার ও ছবির লিংকসমূহ</label>
-                    <div id="color-img-container"></div>
-                    <div>
-                        <button type="button" class="btn-blue" onclick="addColorImgInput('', '')">+ আরেকটি কালার ও ছবি যোগ করুন</button>
+                <div class="stat-card" onclick="switchAdminTab('ip_block')">
+                    <div class="stat-icon-circle stat-amber">🚫</div>
+                    <div class="stat-text-right">
+                        <div class="stat-num" id="stat-blocked-ips">0</div>
+                        <div class="stat-label">ব্লকড IP</div>
                     </div>
                 </div>
             </div>
 
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-                <button type="submit" class="btn-green" id="save-prod-btn">💾 প্রোডাক্ট সংরক্ষণ করুন</button>
-                <button type="button" class="btn-amber" onclick="resetProdForm()">🔄 ফর্ম রিসেট</button>
-                <button type="button" class="btn-red" onclick="restoreDefaultProducts()">ডিফল্ট ডেমো লোড করুন</button>
-            </div>
-        </form>
+            <div id="alert-box" class="alert-box hidden"></div>
+            <div id="err-box" class="err-box hidden"></div>
 
-        <div style="margin-top:20px;">
-            <h3 style="font-size:17px; margin-bottom:10px;">তালিকাভুক্ত প্রোডাক্টসমূহ (<span id="prod-count-label">0</span>টি)</h3>
-            <div id="admin-products-container"></div>
-        </div>
-    </div>
-
-    <div class="admin-card">
-        <div class="admin-heading">🎨 সাইট ও ডেলিভারি সেটিংস</div>
-        <form id="admin-settings-form" onsubmit="handleSaveSettings(event)">
-            <div class="admin-grid-2">
-                <div class="admin-field">
-                    <label>ওয়েবসাইটের নাম</label>
-                    <input type="text" id="set-title" required>
-                </div>
-                <div class="admin-field">
-                    <label>কালার থিম</label>
-                    <select id="set-theme">
-                        <option value="theme_crimson">Crimson Red</option>
-                        <option value="theme_emerald">Emerald Green</option>
-                        <option value="theme_midnight">Midnight Blue</option>
-                        <option value="theme_rose">Rose Pink</option>
-                        <option value="theme_amber">Warm Amber</option>
-                        <option value="theme_ocean">Ocean Teal</option>
-                        <option value="theme_lavender">Royal Lavender</option>
-                        <option value="theme_mint_sand">Mint &amp; Sand</option>
-                        <option value="theme_obsidian_gold">Obsidian Gold</option>
-                        <option value="theme_velvet_plum">Velvet Plum</option>
-                    </select>
-                </div>
-                <div class="admin-field">
-                    <label>ঢাকার ভেতরে ডেলিভারি চার্জ (৳)</label>
-                    <input type="number" id="set-inside" min="0" required>
-                </div>
-                <div class="admin-field">
-                    <label>ঢাকার বাইরে ডেলিভারি চার্জ (৳)</label>
-                    <input type="number" id="set-outside" min="0" required>
-                </div>
-                <div class="admin-field full">
-                    <label>সাবটাইটেল</label>
-                    <input type="text" id="set-subtitle" required>
+            <!-- 1. ORDERS -->
+            <div id="panel-orders" class="tab-panel active">
+                <div class="card">
+                    <div class="card-header-flex">
+                        <div class="card-title"><span>১. অনলাইন অর্ডার বক্স, ফল্ট কাস্টমার চেকার ও কুরিয়ার</span></div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn-add-prod" style="background:#7c3aed;" onclick="openFraudModal('')">ফল্ট কাস্টমার চেক</button>
+                            <button type="button" class="btn-add-prod" onclick="openAddOrderModal()">+ নতুন অর্ডার যোগ করুন</button>
+                        </div>
+                    </div>
+                    <div id="orders-box-grid" class="orders-box-grid"></div>
                 </div>
             </div>
-            <button type="submit" class="btn-green">💾 সেটিংস সেভ করুন</button>
-        </form>
-    </div>
 
-    <div class="admin-card">
-        <div class="admin-heading">📋 সাম্প্রতিক অর্ডারসমূহ</div>
-        <div id="admin-orders-container"></div>
+            <!-- 2. PRODUCTS -->
+            <div id="panel-products" class="tab-panel">
+                <div class="card">
+                    <div class="card-header-flex">
+                        <div class="card-title"><span>২. প্রোডাক্ট ম্যানেজ</span></div>
+                        <button type="button" class="btn-add-prod" onclick="addNewProductCard()">+ নতুন প্রোডাক্ট যোগ করুন</button>
+                    </div>
+                    <div class="prod-search-bar">
+                        <input type="text" id="prodSearchInput" placeholder="প্রোডাক্টের নাম দিয়ে খুঁজুন..." onkeyup="filterProductRows()">
+                        <button type="button" onclick="filterProductRows()">Search</button>
+                    </div>
+                    <div class="prod-table-head">
+                        <div style="text-align:center;">Action</div>
+                        <div>Name</div>
+                        <div style="text-align:center;">Image</div>
+                    </div>
+                    <div id="products-list-container" class="products-serial-list"></div>
+                    <button type="button" class="btn-save" onclick="saveAllProducts()">সকল প্রোডাক্ট সেভ করুন</button>
+                </div>
+            </div>
+
+            <!-- 3. THEME & BRAND -->
+            <div id="panel-theme_brand" class="tab-panel">
+                <div class="card">
+                    <div class="card-header-flex"><div class="card-title"><span>৩. ১০টি থিম নির্বাচন ও ব্র্যান্ড, লোগো ও ফুটার সেটিংস</span></div></div>
+                    <div class="theme-grid" id="theme-grid-wrap"></div>
+                    <div class="settings-grid">
+                        <div class="form-group"><label>ওয়েবসাইটের মূল শিরোনাম</label><input type="text" id="set-site-title"></div>
+                        <div class="form-group"><label>ওয়েবসাইটের লোগো লিংক (Logo URL)</label><input type="text" id="set-logo-url"></div>
+                        <div class="form-group"><label>ফুটার নাম</label><input type="text" id="set-footer-text"></div>
+                        <div class="form-group"><label>ফুটার লিংক</label><input type="text" id="set-footer-link"></div>
+                    </div>
+                    <div class="form-group" style="margin-top:14px;"><label>হেডার সাবটাইটেল / বর্ণনা</label><input type="text" id="set-site-subtitle"></div>
+                    <button type="button" class="btn-save" onclick="saveThemeAndBrand()">থিম, লোগো ও ফুটার সেভ করুন</button>
+                </div>
+            </div>
+
+            <!-- 4. DELIVERY -->
+            <div id="panel-delivery" class="tab-panel">
+                <div class="card">
+                    <div class="card-header-flex"><div class="card-title"><span>৪. ডেলিভারি চার্জ ও অর্ডার কুলডাউন সময়</span></div></div>
+                    <div class="settings-grid">
+                        <div class="form-group"><label>ঢাকার ভেতরে ডেলিভারি চার্জ (৳)</label><input type="number" id="set-delivery-inside" min="0"></div>
+                        <div class="form-group"><label>ঢাকার বাইরে ডেলিভারি চার্জ (৳)</label><input type="number" id="set-delivery-outside" min="0"></div>
+                        <div class="form-group"><label>অর্ডার কুলডাউন সময় (মিনিট)</label><input type="number" id="set-cooldown-mins" min="0" max="4320"></div>
+                    </div>
+                    <div class="free-delivery-toggle-box">
+                        <input type="checkbox" id="set-free-delivery">
+                        <label for="set-free-delivery" style="margin:0; font-size:14px; font-weight:700; color:#065f46; cursor:pointer;">সব অর্ডারে ডেলিভারি চার্জ ফ্রি রাখুন (ঢাকার ভেতরে ও বাইরে ৳০)</label>
+                    </div>
+                    <button type="button" class="btn-save" onclick="saveDeliverySettings()">ডেলিভারি ও কুলডাউন সেভ করুন</button>
+                </div>
+            </div>
+
+            <!-- 5. PAYMENT -->
+            <div id="panel-payment" class="tab-panel">
+                <div class="card">
+                    <div class="card-header-flex"><div class="card-title"><span>৫. হটলাইন, হোয়াটসঅ্যাপ, বিকাশ পেমেন্ট নম্বর ও ব্যানার</span></div></div>
+                    <div class="settings-grid">
+                        <div class="form-group"><label>হটলাইন মোবাইল নম্বর</label><input type="text" id="set-hotline"></div>
+                        <div class="form-group"><label>হোয়াটসঅ্যাপ নম্বর বা লিংক</label><input type="text" id="set-wa-pay"></div>
+                        <div class="form-group"><label>বিকাশ মার্চেন্ট নম্বর</label><input type="text" id="set-bkash-num"></div>
+                        <div class="form-group"><label>বিকাশ QR ছবির লিংক (URL)</label><input type="text" id="set-bkash-qr"></div>
+                        <div class="form-group"><label>কোয়ালিটি ব্যানার শিরোনাম</label><input type="text" id="set-fabric-title"></div>
+                    </div>
+                    <div class="form-group" style="margin-top:14px;"><label>কোয়ালিটি ব্যানার বিবরণ</label><input type="text" id="set-fabric-desc"></div>
+                    <button type="button" class="btn-save" onclick="savePaymentSettings()">হটলাইন, হোয়াটসঅ্যাপ ও পেমেন্ট তথ্য সেভ করুন</button>
+                </div>
+            </div>
+
+            <!-- 6. FAQ -->
+            <div id="panel-faq" class="tab-panel">
+                <div class="card">
+                    <div class="card-header-flex"><div class="card-title"><span>৬. সাধারণ প্রশ্ন ও উত্তর (FAQ) এডিট</span></div></div>
+                    <div id="faq-container"></div>
+                    <button type="button" class="btn-add-img" onclick="addFaqItem()">+ নতুন FAQ যুক্ত করুন</button><br>
+                    <button type="button" class="btn-save" onclick="saveFaqSettings()">FAQ সেভ করুন</button>
+                </div>
+            </div>
+
+            <!-- 7. PIXELS -->
+            <div id="panel-pixels" class="tab-panel">
+                <div class="card">
+                    <div class="card-header-flex"><div class="card-title"><span>৭. পিক্সেল ও অ্যানালিটিক্স আইডি সেটিংস</span></div></div>
+                    <div class="settings-grid">
+                        <div class="form-group"><label>Facebook Pixel ID</label><input type="text" id="set-fb-pixel"></div>
+                        <div class="form-group"><label>Google Analytics / GTM ID</label><input type="text" id="set-gtm-id"></div>
+                        <div class="form-group"><label>TikTok Pixel ID</label><input type="text" id="set-tt-pixel"></div>
+                        <div class="form-group"><label>Snapchat Pixel ID</label><input type="text" id="set-snap-pixel"></div>
+                    </div>
+                    <button type="button" class="btn-save" onclick="savePixelSettings()">পিক্সেল সেটিংস সেভ করুন</button>
+                </div>
+            </div>
+
+            <!-- 8. TELEGRAM -->
+            <div id="panel-telegram" class="tab-panel">
+                <div class="card">
+                    <div class="card-header-flex"><div class="card-title"><span>৮. টেলিগ্রাম বট টোকেন ও চ্যাট আইডি</span></div></div>
+                    <div class="settings-grid">
+                        <div class="form-group"><label>Telegram Bot Token</label><input type="text" id="set-tg-token"></div>
+                        <div class="form-group"><label>Telegram Chat ID</label><input type="text" id="set-tg-chat"></div>
+                    </div>
+                    <button type="button" class="btn-save" onclick="saveTelegramSettings()">টেলিগ্রাম সেটিংস সেভ করুন</button>
+                </div>
+            </div>
+
+            <!-- 9. STEADFAST -->
+            <div id="panel-steadfast" class="tab-panel">
+                <div class="card">
+                    <div class="card-header-flex"><div class="card-title"><span>৯. Steadfast Courier API, কাস্টম নোট ও পাসওয়ার্ড</span></div></div>
+                    <div class="settings-grid">
+                        <div class="form-group"><label>Steadfast API Key</label><input type="text" id="set-sf-api"></div>
+                        <div class="form-group"><label>Steadfast Secret Key</label><input type="text" id="set-sf-secret"></div>
+                        <div class="form-group"><label>সাব-অ্যাডমিন পাসওয়ার্ড</label><input type="text" id="set-admin-pass"></div>
+                    </div>
+                    <div class="form-group" style="margin-top:16px;"><label>Steadfast Courier নোট</label><textarea id="set-sf-note" rows="3"></textarea></div>
+                    <button type="button" class="btn-save" onclick="saveSteadfastSettings()">Steadfast ও পাসওয়ার্ড সেভ করুন</button>
+                </div>
+            </div>
+
+            <!-- 10. IP BLOCK -->
+            <div id="panel-ip_block" class="tab-panel">
+                <div class="card">
+                    <div class="card-header-flex"><div class="card-title"><span>১০. কাস্টমার IP ব্লক ও আনব্লক ম্যানেজমেন্ট</span></div></div>
+                    <div class="settings-grid">
+                        <div class="form-group"><label>ব্লক করার জন্য IP অ্যাড্রেস *</label><input type="text" id="new-block-ip" placeholder="যেমন: 103.120.44.18"></div>
+                        <div class="form-group"><label>ব্লক করার কারণ</label><input type="text" id="new-block-reason" placeholder="যেমন: বারবার ভুয়া অর্ডার"></div>
+                    </div>
+                    <button type="button" class="btn-save" style="background:#dc2626;" onclick="addBlockedIp()">IP ব্লক করুন</button>
+                    <div style="overflow-x:auto; margin-top:16px;">
+                        <table>
+                            <thead><tr><th>#</th><th>IP অ্যাড্রেস</th><th>কারণ</th><th>অ্যাকশন</th></tr></thead>
+                            <tbody id="blocked-ips-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 11. ADMIN & PASSWORD -->
+            <div id="panel-password" class="tab-panel">
+                <div class="card" id="sub-admin-card">
+                    <div class="card-header-flex"><div class="card-title"><span>১১. + নতুন অ্যাডমিন যুক্ত করুন (ডিলিট অনুমতি ছাড়া)</span></div></div>
+                    <div class="settings-grid">
+                        <div class="form-group"><label>নতুন অ্যাডমিন ইউজারনেম *</label><input type="text" id="sub-adm-user" placeholder="যেমন: staff01"></div>
+                        <div class="form-group"><label>নতুন অ্যাডমিন পাসওয়ার্ড *</label><input type="text" id="sub-adm-pass" placeholder="কমপক্ষে ৪ অক্ষর"></div>
+                    </div>
+                    <button type="button" class="btn-save" style="background:#0284c7;" onclick="addSubAdmin()">+ নতুন অ্যাডমিন যুক্ত করুন</button>
+                    <div style="overflow-x:auto; margin-top:16px;">
+                        <table>
+                            <thead><tr><th>#</th><th>ইউজারনেম</th><th>পারমিশন</th><th>অ্যাকশন</th></tr></thead>
+                            <tbody id="sub-admins-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header-flex"><div class="card-title"><span>ডাটা ব্যাকআপ / রিস্টোর (JSON)</span></div></div>
+                    <textarea id="backup-json-area" rows="5" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px;"></textarea>
+                    <div style="display:flex; gap:10px; margin-top:10px;">
+                        <button type="button" class="btn-save" style="margin-top:0;" onclick="exportAllBackup()">JSON ব্যাকআপ দেখান</button>
+                        <button type="button" class="btn-save" style="margin-top:0; background:#0284c7;" onclick="importAllBackup()">JSON ইমপোর্ট করুন</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 12. SOCIAL LINKS -->
+            <div id="panel-social_links" class="tab-panel">
+                <div class="card">
+                    <div class="card-header-flex"><div class="card-title"><span>১২. হোয়াটসঅ্যাপ নাম্বার/লিংক ও সোশ্যাল মিডিয়া লিংক</span></div></div>
+                    <div class="settings-grid">
+                        <div class="form-group"><label>WhatsApp নাম্বার বা লিংক</label><input type="text" id="soc-wa"></div>
+                        <div class="form-group"><label>Facebook লিংক (URL)</label><input type="url" id="soc-fb"></div>
+                        <div class="form-group"><label>YouTube লিংক (URL)</label><input type="url" id="soc-yt"></div>
+                        <div class="form-group"><label>Instagram লিংক (URL)</label><input type="url" id="soc-ig"></div>
+                        <div class="form-group"><label>TikTok লিংক (URL)</label><input type="url" id="soc-tt"></div>
+                    </div>
+                    <button type="button" class="btn-save" onclick="saveSocialLinks()">হোয়াটসঅ্যাপ ও সোশ্যাল লিংক সেভ করুন</button>
+                </div>
+            </div>
+
+            <!-- 13. FOOTER POLICIES -->
+            <div id="panel-footer_policies" class="tab-panel">
+                <div class="card">
+                    <div class="card-header-flex"><div class="card-title"><span>১৩. ফুটারের টার্মস অ্যান্ড কন্ডিশন, রিটার্ন পলিসি ও এবাউট</span></div></div>
+                    <div class="form-group" style="margin-bottom:14px;"><label>টার্মস অ্যান্ড কন্ডিশন</label><textarea id="pol-terms" rows="4"></textarea></div>
+                    <div class="form-group" style="margin-bottom:14px;"><label>রিটার্ন পলিসি</label><textarea id="pol-return" rows="4"></textarea></div>
+                    <div class="form-group" style="margin-bottom:14px;"><label>এবাউট (About Us)</label><textarea id="pol-about" rows="4"></textarea></div>
+                    <button type="button" class="btn-save" onclick="saveFooterPolicies()">ফুটার পলিসি ও এবাউট সেভ করুন</button>
+                </div>
+            </div>
+        </main>
     </div>
 </div>
 
-<script src="config.js"></script>
+<!-- MODALS -->
+<div class="modal" id="fraudModal">
+    <div class="modal-content">
+        <h3 style="margin-bottom:12px;">ফল্ট কাস্টমার চেকার (Fraud Check)</h3>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+            <input type="tel" id="fraud-phone-input" placeholder="১১ ডিজিটের মোবাইল নম্বর লিখুন" style="flex:1; padding:9px 12px; border:1px solid #cbd5e1; border-radius:6px;">
+            <button type="button" class="btn-add-prod" style="background:#7c3aed;" onclick="runFraudCheck()">চেক করুন</button>
+        </div>
+        <div id="fraud-result-box" class="fraud-summary-box"><small style="color:#64748b;">কাস্টমারের নম্বর লিখে "চেক করুন" বাটনে চাপুন।</small></div>
+        <button type="button" onclick="closeModalById('fraudModal')" style="background:#1e293b; color:#fff; border:none; padding:9px 16px; border-radius:8px; font-weight:700; width:100%;">বন্ধ করুন</button>
+    </div>
+</div>
+
+<div class="modal" id="addOrderModal">
+    <div class="modal-content">
+        <h3 style="margin-bottom:15px;">+ নতুন অর্ডার জমা দিন</h3>
+        <form onsubmit="createManualOrder(event)">
+            <div class="form-group" style="margin-bottom:10px;"><label>কাস্টমারের নাম *</label><input type="text" id="add-o-name" required></div>
+            <div class="form-group" style="margin-bottom:10px;"><label>মোবাইল নাম্বার *</label><input type="text" id="add-o-phone" required></div>
+            <div class="form-group" style="margin-bottom:10px;"><label>ঠিকানা *</label><textarea id="add-o-addr" rows="2" required></textarea></div>
+            <div class="form-group" style="margin-bottom:10px;"><label>পণ্য ও বিবরণ</label><input type="text" id="add-o-item" placeholder="যেমন: এডজাস্ট কোটি বোরকা (ব্ল্যাক, ৫২) x1"></div>
+            <div class="form-group" style="margin-bottom:10px;"><label>সর্বমোট বিল (৳) *</label><input type="number" id="add-o-total" min="0" required></div>
+            <div class="form-group" style="margin-bottom:12px;">
+                <label>স্ট্যাটাস</label>
+                <select id="add-o-status"><option value="Confirmed">Confirmed</option><option value="Pending">Pending</option><option value="Sent to Courier">Sent to Courier</option><option value="Delivered">Delivered</option></select>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button type="submit" class="btn-save" style="margin-top:0; flex:1;">অর্ডার সেভ করুন</button>
+                <button type="button" onclick="closeModalById('addOrderModal')" style="background:#64748b; color:#fff; border:none; padding:10px 16px; border-radius:8px; font-weight:700;">বাতিল</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal" id="editModal">
+    <div class="modal-content">
+        <h3 style="margin-bottom:15px; color:#7f1d1d;">অর্ডার তথ্য এডিট করুন</h3>
+        <form onsubmit="updateExistingOrder(event)">
+            <input type="hidden" id="edit-o-idx">
+            <div class="form-group" style="margin-bottom:10px;"><label>কাস্টমারের নাম</label><input type="text" id="edit-o-name" required></div>
+            <div class="form-group" style="margin-bottom:10px;"><label>মোবাইল নাম্বার</label><input type="text" id="edit-o-phone" required></div>
+            <div class="form-group" style="margin-bottom:10px;"><label>ঠিকানা</label><textarea id="edit-o-addr" rows="2" required></textarea></div>
+            <div class="form-group" style="margin-bottom:10px;"><label>সর্বমোট বিল (COD)</label><input type="number" id="edit-o-total" required></div>
+            <div class="form-group" style="margin-bottom:15px;">
+                <label>স্ট্যাটাস</label>
+                <select id="edit-o-status"><option value="Pending">Pending</option><option value="Confirmed">Confirmed</option><option value="Sent to Courier">Sent to Courier</option><option value="Delivered">Delivered</option><option value="Cancelled">Cancelled</option></select>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button type="submit" class="btn-save" style="margin-top:0; flex:1;">আপডেট করুন</button>
+                <button type="button" onclick="closeModalById('editModal')" style="background:#64748b; color:#fff; border:none; padding:10px 16px; border-radius:8px; font-weight:700;">বাতিল</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
-let adminProducts = loadProductsData();
-let adminSettings = loadSettingsData();
+const MAIN_ADMIN_USER = 'admin@gmail.com';
+const MAIN_ADMIN_PASS = '01911728850@';
 
-function showAdminToast(msg) {
-    const el = document.getElementById('admin-toast');
-    el.textContent = msg;
-    el.style.display = 'block';
-    setTimeout(() => { el.style.display = 'none'; }, 2500);
+const STORAGE_KEYS = {
+    session: 'hijab_bd_admin_session_v1',
+    settings: 'hijab_bd_settings_v1',
+    products: 'hijab_bd_products_v1',
+    faq: 'hijab_bd_faq_v1',
+    orders: 'hijab_bd_orders_v1',
+    blocked_ips: 'hijab_bd_blocked_ips_v1',
+    sub_admins: 'hijab_bd_sub_admins_v1'
+};
+
+const AVAILABLE_THEMES = {
+    theme_crimson: { name: '১. Crimson Classic', swatch: 'linear-gradient(135deg, #dc2626, #f59e0b)', desc: 'গাঢ় লাল ও সোনালি ক্লাসিক ই-কমার্স থিম' },
+    theme_emerald: { name: '২. Emerald Luxe', swatch: 'linear-gradient(135deg, #059669, #34d399)', desc: 'ফ্রেশ এমেরাল্ড গ্রিন ও প্রিমিয়াম হোয়াইট থিম' },
+    theme_midnight: { name: '৩. Royal Midnight', swatch: 'linear-gradient(135deg, #0f172a, #38bdf8)', desc: 'ডার্ক নেভি/স্লেট ও স্কাই অ্যাম্বার হাইলাইট থিম' },
+    theme_rose: { name: '৪. Rose Velvet', swatch: 'linear-gradient(135deg, #e11d48, #fda4af)', desc: 'সফট রোজ ভেলভেট ও প্যাস্টেল ফ্যাশন থিম' },
+    theme_amber: { name: '৫. Amber Gold', swatch: 'linear-gradient(135deg, #d97706, #fcd34d)', desc: 'ওয়ার্ম অ্যাম্বার গোল্ড ও ব্রোঞ্জ স্টোর থিম' },
+    theme_ocean: { name: '৬. Ocean Teal', swatch: 'linear-gradient(135deg, #0284c7, #22d3ee)', desc: 'ক্লিন ওশান টিল ও স্কাই ব্লু মডার্ন থিম' },
+    theme_lavender: { name: '৭. Lavender Royal', swatch: 'linear-gradient(135deg, #7c3aed, #c084fc)', desc: 'ল্যাভেন্ডার পার্পল ও সফট ভায়োলেট বুটিক থিম' },
+    theme_mint_sand: { name: '৮. Mint & Warm Sand', swatch: 'linear-gradient(135deg, #0d9488, #fb923c)', desc: 'মিন্ট টিল ও ওয়ার্ম স্যান্ড মিনিমাল থিম' },
+    theme_obsidian_gold: { name: '৯. Obsidian Gold', swatch: 'linear-gradient(135deg, #111111, #eab308)', desc: 'ডার্ক অবসিডিয়ান ব্ল্যাক ও প্রিমিয়াম গোল্ড থিম' },
+    theme_velvet_plum: { name: '১০. Velvet Plum', swatch: 'linear-gradient(135deg, #be185d, #f472b6)', desc: 'ভেলভেট প্লাম ও ম্যাজেন্টা এক্সক্লুসিভ থিম' }
+};
+
+const DEFAULT_SETTINGS = {
+    admin_password: 'admin123',
+    active_theme: 'theme_crimson',
+    site_title: 'স্টুডেন্ট বাজেট কালেকশন',
+    site_subtitle: 'পছন্দের ডিজাইন ও ভ্যারিয়েন্ট নির্বাচন করুন এবং নিচে কালার ও সাইজ দিয়ে অর্ডার কনফার্ম করুন',
+    logo_url: 'https://offer.dhakaborka.com/wp-content/uploads/2026/10/1780350238-gemini_generated_image_bk7y21bk7y21bk7y.webp',
+    footer_text: 'Ismail Hossain',
+    footer_link: 'https://wa.me/message/MTUF3TYZKTG4B1',
+    site_location: 'Dhaka Bangladesh',
+    hotline_phone: '09658085033',
+    whatsapp_url: 'https://wa.me/message/MTUF3TYZKTG4B1',
+    facebook_url: 'https://www.facebook.com/dhakaborkabd',
+    youtube_url: 'https://www.youtube.com',
+    instagram_url: '',
+    tiktok_url: '',
+    bkash_merchant_number: '01910919875',
+    bkash_qr_url: 'https://offer.dhakaborka.com/wp-content/uploads/2026/10/bKash-Merchant-QR_01910919875_2026_10_08_01_06_37.jpg',
+    fabric_badge_title: '✨ ১০০% প্রিমিয়াম কোয়ালিটি নিশ্চিত ✨',
+    fabric_badge_desc: 'আমাদের প্রতিটি পণ্য তৈরি করা হয়েছে অরজিনাল দুবাই চেরি প্রিমিয়াম ফেব্রিক্স দিয়ে।',
+    delivery_inside: 80,
+    delivery_outside: 150,
+    free_delivery_all: 0,
+    order_cooldown_minutes: 1,
+    telegram_bot_token: '8329131844:AAGhjx5mxK8djw2q2aqOIMRHqI2SQTneV2Q',
+    telegram_chat_id: '8763624743',
+    steadfast_api_key: '',
+    steadfast_secret_key: '',
+    steadfast_default_note: 'ডেলিভারি করার আগে কাস্টমারকে কল দিয়ে কনফার্ম হয়ে নেবেন।',
+    fb_pixel: '2269762267205958',
+    gtm_id: 'G-G9Y7F6NFBG',
+    tiktok_pixel: '',
+    snapchat_pixel: '',
+    terms_conditions: 'ওয়েবসাইট থেকে অর্ডার করার মাধ্যমে গ্রাহক আমাদের ক্যাশ অন ডেলিভারি, ডেলিভারি চার্জ এবং রিটার্ন নীতিমালায় সম্মত বলে গণ্য হবেন। স্টক ও মূল্য পূর্ব ঘোষণা ছাড়া পরিবর্তিত হতে পারে।',
+    return_policy: 'ডেলিভারি ম্যানের সামনে প্রোডাক্ট চেক করে দেখবেন। পছন্দ না হলে বা ত্রুটি থাকলে ডেলিভারি চার্জ (ঢাকার ভেতরে ৮০ টাকা এবং ঢাকার বাইরে ১৫০ টাকা) প্রদান সাপেক্ষে রিটার্ন বা এক্সচেঞ্জ করার সুযোগ রয়েছে।',
+    about_us: 'আমরা মানসম্মত বোরকা, আবায়া এবং প্রয়োজনীয় ফ্যাশন পণ্য সাশ্রয়ী মূল্যে সারাদেশে ডেলিভারি দিয়ে থাকি। গ্রাহকের আস্থা ও পণ্যের গুণগত মান আমাদের প্রধান অগ্রাধিকার।'
+};
+
+const DEFAULT_VARIANTS = ["৫০ (বডি 44)", "৫২ (বডি 46)", "৫৪ (বডি 48)", "৫৬ (বডি 48)", "৫৮ (বডি 48)"];
+
+const DEFAULT_PRODUCTS = [
+    { id: 1, title: "এডজাস্ট কোটি বোরকা", numericPrice: 799, regularPrice: 1065, hasHijabAddon: true, hasSize: true, variants: DEFAULT_VARIANTS, images: [{ url: "https://offer.dhakaborka.com/wp-content/uploads/2026/09/received_1387280466207370.jpeg", color: "ব্ল্যাক" }, { url: "https://offer.dhakaborka.com/wp-content/uploads/2026/09/1785008063518-1.png", color: "জলপাই" }, { url: "https://offer.dhakaborka.com/wp-content/uploads/2026/09/1785008098574.png", color: "কলিজা" }] },
+    { id: 2, title: "Premium Leica Borka", numericPrice: 1249, regularPrice: 1665, hasHijabAddon: true, hasSize: true, variants: DEFAULT_VARIANTS, images: [{ url: "https://offer.dhakaborka.com/wp-content/uploads/2026/09/1772308375-fb_img_17548106005151756119846.jpg", color: "কালো" }] },
+    { id: 3, title: "১ পার্ট মরিয়ম বোরকা", numericPrice: 699, regularPrice: 999, hasHijabAddon: true, hasSize: true, variants: DEFAULT_VARIANTS, images: [{ url: "https://offer.dhakaborka.com/wp-content/uploads/2026/10/clean-1000037822.jpg", color: "কালো" }, { url: "https://offer.dhakaborka.com/wp-content/uploads/2026/10/clean-1000037820.jpg", color: "কলিজা" }, { url: "https://offer.dhakaborka.com/wp-content/uploads/2026/10/clean-1000037819.jpg", color: "জলপাই" }] },
+    { id: 4, title: "মরিয়ম বোরকা এস পাথর", numericPrice: 699, regularPrice: 999, hasHijabAddon: true, hasSize: true, variants: DEFAULT_VARIANTS, images: [{ url: "https://offer.dhakaborka.com/wp-content/uploads/2026/10/clean-1000040634.jpg", color: "কালো" }, { url: "https://offer.dhakaborka.com/wp-content/uploads/2026/10/1790887957325.jpg", color: "কলিজা" }, { url: "https://offer.dhakaborka.com/wp-content/uploads/2026/10/Screenshot_2024-10-23-22-09-53-47_f598e1360c96b5a5aa16536c303cff92.jpg", color: "জলপাই" }] },
+    { id: 5, title: "এক পার্ট লেইস বোরকা", numericPrice: 799, regularPrice: 1050, hasHijabAddon: true, hasSize: true, variants: DEFAULT_VARIANTS, images: [{ url: "https://offer.dhakaborka.com/wp-content/uploads/2026/09/IMG-20260726-WA0003.jpg", color: "কালো" }, { url: "https://offer.dhakaborka.com/wp-content/uploads/2026/09/1785005295909.png", color: "কলিজা" }, { url: "https://offer.dhakaborka.com/wp-content/uploads/2026/09/1789755367986.png", color: "জলপাই" }] },
+    { id: 6, title: "মরিয়ম কুচি বোরকা", numericPrice: 1149, regularPrice: 1750, hasHijabAddon: true, hasSize: true, variants: DEFAULT_VARIANTS, images: [{ url: "https://offer.dhakaborka.com/wp-content/uploads/2026/09/1772315045-img-20250616-wa00031750102269.jpg", color: "জলপাই" }, { url: "https://offer.dhakaborka.com/wp-content/uploads/2026/09/1772315045-img_20250616_1754421750102921-1.jpg", color: "কালো" }] },
+    { id: 7, title: "স্টুডেন্ট আবায়া", numericPrice: 699, regularPrice: 999, hasHijabAddon: true, hasSize: true, variants: DEFAULT_VARIANTS, images: [{ url: "https://offer.dhakaborka.com/wp-content/uploads/2026/09/IMG-20260718-WA0007.jpg", color: "কালো" }, { url: "https://offer.dhakaborka.com/wp-content/uploads/2026/09/1789727044951.png", color: "জলপাই" }, { url: "https://offer.dhakaborka.com/wp-content/uploads/2026/09/IMG-20260718-WA0005.jpg", color: "কলিজা" }] },
+    { id: 8, title: "ইনস্ট্যান্ট রেডি হিজাব", numericPrice: 999, regularPrice: 1350, hasHijabAddon: false, hasSize: false, variants: [], images: [{ url: "https://offer.dhakaborka.com/wp-content/uploads/2026/10/FB_IMG_17909709993542.jpg", color: "কালো" }, { url: "https://offer.dhakaborka.com/wp-content/uploads/2026/10/FB_IMG_17909709743082.jpg", color: "কলিজা" }] }
+];
+
+const DEFAULT_FAQ = [
+    { q: "প্রশ্ন: আপনাদের এই বোরকাটি কি ফেব্রিক্স দিয়ে তৈরি?", a: "উত্তর: আমাদের সকল বোরকা অরজিনাল দুবাই চেরি প্রিমিয়াম ফেব্রিক্স দিয়ে তৈরি করা হয়।" },
+    { q: "প্রশ্ন: আপনাদের প্রোডাক্ট নেওয়ার পর পছন্দ না হলে কি রিটার্ন করা যাবে?", a: "উত্তর: ডেলিভারি ম্যান যাওয়ার পর প্রোডাক্ট চেক করে দেখবেন, পছন্দ হলে রাখবেন। পছন্দ না হলে শুধুমাত্র ডেলিভারি চার্জ দিয়ে রিটার্ন করে দিতে পারবেন।" },
+    { q: "প্রশ্ন: একজাস্ট কোটি বোরকাটির গিয়ার কত ইঞ্চি?", a: "উত্তর: একজাস্ট কোটি বোরকাটির গিয়ার ১০০ ইঞ্চি।" },
+    { q: "প্রশ্ন: প্রোডাক্ট নেওয়ার পর যদি সাইজ ঠিকমতো না হয় তাহলে কি এক্সচেঞ্জ করার অপশন আছে?", a: "উত্তর: জি, প্রোডাক্টের সাইজ অথবা কালার যদি আপনার সঠিকভাবে না হয় আপনি অবশ্যই এক্সচেঞ্জ করে নিতে পারবেন।" },
+    { q: "প্রশ্ন: আপনাদের কি কোনো বিকাশ নাম্বার আছে?", a: "উত্তর: জি অবশ্যই, আমাদের একটি বিকাশ মার্চেন্ট নাম্বার আছে যেখানে আপনারা কোনো চার্জ ছাড়া পেমেন্ট করতে পারবেন: 01910919875" }
+];
+
+const ALL_TABS = ['orders', 'products', 'theme_brand', 'delivery', 'payment', 'faq', 'pixels', 'telegram', 'steadfast', 'ip_block', 'password', 'social_links', 'footer_policies'];
+let currentSession = null;
+
+function getSettings() {
+    try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || '{}') }; }
+    catch { return { ...DEFAULT_SETTINGS }; }
+}
+function saveSettingsObj(obj) { localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(obj)); }
+function getProducts() {
+    try { const l = JSON.parse(localStorage.getItem(STORAGE_KEYS.products) || 'null'); return Array.isArray(l) && l.length ? l : DEFAULT_PRODUCTS; }
+    catch { return DEFAULT_PRODUCTS; }
+}
+function getFaq() {
+    try { const l = JSON.parse(localStorage.getItem(STORAGE_KEYS.faq) || 'null'); return Array.isArray(l) && l.length ? l : DEFAULT_FAQ; }
+    catch { return DEFAULT_FAQ; }
+}
+function getOrders() {
+    try { const l = JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || '[]'); return Array.isArray(l) ? l : []; }
+    catch { return []; }
+}
+function getBlockedIps() {
+    try { const l = JSON.parse(localStorage.getItem(STORAGE_KEYS.blocked_ips) || '[]'); return Array.isArray(l) ? l : []; }
+    catch { return []; }
+}
+function getSubAdmins() {
+    try { const l = JSON.parse(localStorage.getItem(STORAGE_KEYS.sub_admins) || '[]'); return Array.isArray(l) ? l : []; }
+    catch { return []; }
 }
 
-function openAdminProductFormSection() {
-    resetProdForm();
-    document.getElementById('admin-product-section').scrollIntoView({ behavior: 'smooth' });
+function showAlert(msg, isErr = false) {
+    const ok = document.getElementById('alert-box');
+    const err = document.getElementById('err-box');
+    ok.classList.add('hidden');
+    err.classList.add('hidden');
+    const target = isErr ? err : ok;
+    target.textContent = msg;
+    target.classList.remove('hidden');
+    setTimeout(() => target.classList.add('hidden'), 3500);
 }
 
-function addColorImgInput(colorVal = '', urlVal = '') {
-    const wrap = document.getElementById('color-img-container');
-    const row = document.createElement('div');
-    row.className = 'color-img-row';
-    row.innerHTML = `
-        <input type="text" class="c-name" placeholder="কালার (যেমন: নেভি)" value="${escapeHtmlAttr(colorVal)}">
-        <input type="url" class="c-url" placeholder="ছবির লিংক (https://...)" value="${escapeHtmlAttr(urlVal)}">
-        <button type="button" class="btn-red" onclick="this.parentElement.remove()">মুছুন</button>
-    `;
-    wrap.appendChild(row);
-}
-
-function resetProdForm() {
-    document.getElementById('edit-prod-id').value = '';
-    document.getElementById('prod-title').value = '';
-    document.getElementById('prod-price').value = '';
-    document.getElementById('prod-regular').value = '';
-    document.getElementById('prod-sizes').value = 'S, M, L, XL, XXL';
-    document.getElementById('prod-desc').value = '';
-    document.getElementById('save-prod-btn').textContent = '💾 প্রোডাক্ট সংরক্ষণ করুন';
-    const wrap = document.getElementById('color-img-container');
-    wrap.innerHTML = '';
-    addColorImgInput('কালো', 'https://offer.dhakaborka.com/wp-content/uploads/2026/09/received_1387280466207370.jpeg');
-}
-
-function editProductItem(id) {
-    const prod = adminProducts.find(p => p.id === id);
-    if (!prod) return;
-    document.getElementById('edit-prod-id').value = prod.id;
-    document.getElementById('prod-title').value = prod.title || '';
-    document.getElementById('prod-price').value = prod.numericPrice || '';
-    document.getElementById('prod-regular').value = prod.regularPrice || '';
-    document.getElementById('prod-sizes').value = Array.isArray(prod.variants) ? prod.variants.join(', ') : '';
-    document.getElementById('prod-desc').value = prod.description || '';
-    document.getElementById('save-prod-btn').textContent = '✅ আপডেট সেভ করুন';
-
-    const wrap = document.getElementById('color-img-container');
-    wrap.innerHTML = '';
-    const imgs = Array.isArray(prod.images) && prod.images.length ? prod.images : [{ color: 'কালো', url: '' }];
-    imgs.forEach(i => addColorImgInput(i.color, i.url));
-    document.getElementById('admin-product-section').scrollIntoView({ behavior: 'smooth' });
-}
-
-function removeProductItem(id) {
-    adminProducts = adminProducts.filter(p => p.id !== id);
-    saveProductsData(adminProducts);
-    renderAdminProducts();
-    showAdminToast('প্রোডাক্টটি রিমুভ করা হয়েছে।');
-}
-
-function restoreDefaultProducts() {
-    adminProducts = JSON.parse(JSON.stringify(DEFAULT_STORE_PRODUCTS));
-    saveProductsData(adminProducts);
-    renderAdminProducts();
-    resetProdForm();
-    showAdminToast('ডিফল্ট ডেমো প্রোডাক্ট লোড হয়েছে।');
-}
-
-function handleSaveProduct(e) {
+function handleAdminLogin(e) {
     e.preventDefault();
-    const editId = document.getElementById('edit-prod-id').value;
-    const title = document.getElementById('prod-title').value.trim();
-    const numericPrice = parseInt(document.getElementById('prod-price').value, 10) || 0;
-    const regularPrice = parseInt(document.getElementById('prod-regular').value, 10) || 0;
-    const variants = document.getElementById('prod-sizes').value.split(',').map(s => s.trim()).filter(Boolean);
-    const description = document.getElementById('prod-desc').value.trim();
+    const u = document.getElementById('login-username').value.trim();
+    const p = document.getElementById('login-password').value.trim();
+    const s = getSettings();
+    const subs = getSubAdmins();
 
-    const images = [];
-    document.querySelectorAll('#color-img-container .color-img-row').forEach(r => {
-        const c = r.querySelector('.c-name').value.trim();
-        const u = r.querySelector('.c-url').value.trim();
-        if (u) images.push({ color: c || 'কালার', url: u });
-    });
-    if (!images.length) {
-        images.push({ color: 'কালো', url: 'https://offer.dhakaborka.com/wp-content/uploads/2026/09/received_1387280466207370.jpeg' });
-    }
-
-    if (editId) {
-        const idx = adminProducts.findIndex(p => String(p.id) === String(editId));
-        if (idx > -1) {
-            adminProducts[idx] = { ...adminProducts[idx], title, numericPrice, regularPrice, description, variants, images };
-        }
-        showAdminToast('প্রোডাক্ট আপডেট হয়েছে।');
+    if (u === MAIN_ADMIN_USER && p === MAIN_ADMIN_PASS) {
+        currentSession = { is_main: true, name: MAIN_ADMIN_USER };
+    } else if (subs.some(x => x.username === u && x.password === p)) {
+        currentSession = { is_main: false, name: u };
+    } else if (p === (s.admin_password || 'admin123')) {
+        currentSession = { is_main: false, name: u || 'Sub Admin' };
     } else {
-        adminProducts.push({ id: Date.now(), title, numericPrice, regularPrice, description, variants, images });
-        showAdminToast('নতুন প্রোডাক্ট যুক্ত হয়েছে।');
-    }
-
-    saveProductsData(adminProducts);
-    renderAdminProducts();
-    resetProdForm();
-}
-
-function renderAdminProducts() {
-    document.getElementById('prod-count-label').textContent = adminProducts.length;
-    const wrap = document.getElementById('admin-products-container');
-    if (!adminProducts.length) {
-        wrap.innerHTML = '<p style="color:#64748b;">কোনো প্রোডাক্ট নেই।</p>';
+        document.getElementById('login-err').textContent = 'ভুল ইউজারনেম বা পাসওয়ার্ড! সঠিক তথ্য দিন।';
         return;
     }
-    wrap.innerHTML = adminProducts.map(p => {
-        const colors = (p.images || []).map(i => i.color).join(', ');
-        const sizes = (p.variants || []).length ? p.variants.join(', ') : 'নেই';
+    localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(currentSession));
+    bootDashboard();
+}
+
+function handleAdminLogout() {
+    localStorage.removeItem(STORAGE_KEYS.session);
+    location.reload();
+}
+
+function toggleSidebar(forceState) {
+    const sb = document.getElementById('sidebar');
+    const bd = document.getElementById('sidebarBackdrop');
+    const nextOpen = typeof forceState === 'boolean' ? forceState : !sb.classList.contains('open');
+    sb.classList.toggle('open', nextOpen);
+    bd.classList.toggle('open', nextOpen);
+}
+
+function switchAdminTab(tabName) {
+    ALL_TABS.forEach(t => {
+        document.getElementById('side-btn-' + t)?.classList.toggle('active', t === tabName);
+        document.getElementById('panel-' + t)?.classList.toggle('active', t === tabName);
+    });
+    if (window.innerWidth <= 820) toggleSidebar(false);
+}
+
+function refreshStats() {
+    const orders = getOrders();
+    const products = getProducts();
+    const ips = getBlockedIps();
+    const s = getSettings();
+    const now = new Date();
+    const todayPrefix = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+    const todayCount = orders.filter(o => String(o.created_at || '').startsWith(todayPrefix)).length;
+
+    document.getElementById('stat-total-orders').textContent = orders.length;
+    document.getElementById('stat-today-orders').textContent = todayCount;
+    document.getElementById('stat-total-products').textContent = products.length;
+    document.getElementById('stat-blocked-ips').textContent = ips.length;
+    document.getElementById('adm-status-summary').innerHTML = `ইউজার: <strong>${currentSession.name}</strong> | কুলডাউন: <strong>${s.order_cooldown_minutes} মিনিট</strong> | ব্লকড IP: <strong>${ips.length}টি</strong>`;
+}
+
+function renderOrdersGrid() {
+    const orders = getOrders();
+    const grid = document.getElementById('orders-box-grid');
+    if (!orders.length) {
+        grid.innerHTML = '<div style="text-align:center; padding:30px; color:#64748b; font-weight:600;">এখনো কোনো অর্ডার পাওয়া যায়নি।</div>';
+        return;
+    }
+    grid.innerHTML = orders.map((row, idx) => {
+        const itemsHtml = (row.items || []).map(it => `<div>• <b>${it.title || ''}</b> (${it.color || ''}, ${it.size || ''}) × ${it.qty || 1}</div>`).join('') || '<div>তথ্য নেই</div>';
+        const extraClass = row.steadfast_consignment_id ? 'is-sent' : ((row.order_status || '').toLowerCase() === 'cancelled' ? 'is-cancelled' : '');
+        const delBtn = currentSession.is_main
+            ? `<button type="button" class="btn-del" onclick="deleteOrder(${idx})">Delete</button>`
+            : `<button type="button" class="btn-del locked" onclick="showAlert('শুধুমাত্র মেইন অ্যাডমিন ডিলিট করতে পারবেন।', true)">Delete (লক)</button>`;
         return `
-            <div class="prod-row-card">
+            <div class="order-single-box ${extraClass}">
                 <div>
-                    <b>${escapeHtmlAttr(p.title)}</b> — <span style="color:#dc2626; font-weight:800;">৳ ${p.numericPrice}</span><br>
-                    <span style="font-size:12.5px; color:#475569;">কালার: ${escapeHtmlAttr(colors)} | সাইজ: ${escapeHtmlAttr(sizes)}</span>
-                    ${p.description ? `<br><span style="font-size:12px; color:#059669;">ডেসক্রিপশন: ${escapeHtmlAttr(p.description)}</span>` : ''}
+                    <div class="order-box-top">
+                        <div>
+                            <div class="order-id-text">#${row.order_id}</div>
+                            <div class="order-time-text">${row.created_at || ''}</div>
+                        </div>
+                        <span class="badge ${row.steadfast_consignment_id ? 'badge-sent' : ''}">${row.order_status || 'Pending'}</span>
+                    </div>
+                    <div class="order-box-section" style="margin-top:10px;">
+                        <div class="order-section-label">কাস্টমার তথ্য</div>
+                        <div><b>${row.name}</b></div>
+                        <div>📞 ${row.phone}</div>
+                        <div>📍 ${row.address}</div>
+                    </div>
+                    <div class="order-box-section" style="margin-top:8px;">
+                        <div class="order-section-label">পণ্য ও ভ্যারিয়েন্ট</div>
+                        ${itemsHtml}
+                    </div>
+                    <div class="order-total-row" style="margin-top:8px;">
+                        <span>বিল: ৳${row.grand_total}</span>
+                        <span style="font-size:12.5px;">${row.payment_method === 'bkash' ? 'bKash (' + (row.bkash_trx || '') + ')' : 'Cash on Delivery'}</span>
+                    </div>
+                    ${row.steadfast_consignment_id ? `<div style="font-size:12px; margin-top:8px; color:#0369a1; background:#f0f9ff; padding:6px 10px; border-radius:6px;"><b>Steadfast CID:</b> ${row.steadfast_consignment_id} | <b>Track:</b> ${row.steadfast_tracking_code}</div>` : ''}
                 </div>
-                <div style="display:flex; gap:6px;">
-                    <button type="button" class="btn-amber" onclick="editProductItem(${p.id})">✏️ এডিট</button>
-                    <button type="button" class="btn-red" onclick="removeProductItem(${p.id})">🗑️ রিমুভ</button>
+                <div class="order-box-actions">
+                    <button type="button" class="btn-fraud" onclick="openFraudModal('${row.phone}')">Fraud Check</button>
+                    ${!row.steadfast_consignment_id ? `<button type="button" class="btn-sf" onclick="sendToSteadfast(${idx})">Steadfast</button>` : ''}
+                    <button type="button" class="btn-edit" onclick="openEditOrder(${idx})">Edit</button>
+                    ${delBtn}
                 </div>
             </div>
         `;
     }).join('');
 }
 
-function loadSettingsIntoForm() {
-    document.getElementById('set-title').value = adminSettings.site_title || '';
-    document.getElementById('set-subtitle').value = adminSettings.site_subtitle || '';
-    document.getElementById('set-theme').value = adminSettings.active_theme || 'theme_crimson';
-    document.getElementById('set-inside').value = adminSettings.delivery_inside ?? 80;
-    document.getElementById('set-outside').value = adminSettings.delivery_outside ?? 150;
+function deleteOrder(idx) {
+    if (!confirm('অর্ডারটি ডিলিট করতে চান?')) return;
+    const list = getOrders();
+    list.splice(idx, 1);
+    localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(list));
+    renderOrdersGrid();
+    refreshStats();
+    showAlert('অর্ডারটি ডিলিট করা হয়েছে।');
 }
 
-function handleSaveSettings(e) {
+function openAddOrderModal() { document.getElementById('addOrderModal').classList.add('active'); }
+function closeModalById(id) { document.getElementById(id).classList.remove('active'); }
+
+function createManualOrder(e) {
     e.preventDefault();
-    adminSettings.site_title = document.getElementById('set-title').value.trim();
-    adminSettings.site_subtitle = document.getElementById('set-subtitle').value.trim();
-    adminSettings.active_theme = document.getElementById('set-theme').value;
-    adminSettings.delivery_inside = parseInt(document.getElementById('set-inside').value, 10) || 0;
-    adminSettings.delivery_outside = parseInt(document.getElementById('set-outside').value, 10) || 0;
-    saveSettingsData(adminSettings);
-    document.body.className = adminSettings.active_theme;
-    showAdminToast('সেটিংস সংরক্ষণ করা হয়েছে।');
+    const list = getOrders();
+    const now = new Date();
+    const code = 'DB-' + now.getFullYear() + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0') + '-' + Math.floor(1000 + Math.random()*9000);
+    const total = parseInt(document.getElementById('add-o-total').value, 10) || 0;
+    list.unshift({
+        id: Date.now(),
+        order_id: code,
+        name: document.getElementById('add-o-name').value.trim(),
+        phone: document.getElementById('add-o-phone').value.trim(),
+        address: document.getElementById('add-o-addr').value.trim(),
+        payment_method: 'cod',
+        items: [{ title: document.getElementById('add-o-item').value.trim() || 'অ্যাডমিন অর্ডার', color: '-', size: '-', qty: 1, price: total }],
+        grand_total: total,
+        order_status: document.getElementById('add-o-status').value,
+        created_at: now.toISOString().slice(0, 16).replace('T', ' ')
+    });
+    localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(list));
+    closeModalById('addOrderModal');
+    renderOrdersGrid();
+    refreshStats();
+    showAlert(`নতুন অর্ডার (${code}) যুক্ত হয়েছে!`);
 }
 
-function renderAdminOrders() {
-    const orders = loadOrdersData();
-    const wrap = document.getElementById('admin-orders-container');
-    if (!orders.length) {
-        wrap.innerHTML = '<p style="color:#64748b;">এখনও কোনো অর্ডার আসেনি।</p>';
+function openEditOrder(idx) {
+    const row = getOrders()[idx];
+    if (!row) return;
+    document.getElementById('edit-o-idx').value = idx;
+    document.getElementById('edit-o-name').value = row.name;
+    document.getElementById('edit-o-phone').value = row.phone;
+    document.getElementById('edit-o-addr').value = row.address;
+    document.getElementById('edit-o-total').value = row.grand_total;
+    document.getElementById('edit-o-status').value = row.order_status || 'Pending';
+    document.getElementById('editModal').classList.add('active');
+}
+
+function updateExistingOrder(e) {
+    e.preventDefault();
+    const idx = parseInt(document.getElementById('edit-o-idx').value, 10);
+    const list = getOrders();
+    if (!list[idx]) return;
+    list[idx].name = document.getElementById('edit-o-name').value.trim();
+    list[idx].phone = document.getElementById('edit-o-phone').value.trim();
+    list[idx].address = document.getElementById('edit-o-addr').value.trim();
+    list[idx].grand_total = parseInt(document.getElementById('edit-o-total').value, 10) || 0;
+    list[idx].order_status = document.getElementById('edit-o-status').value;
+    localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(list));
+    closeModalById('editModal');
+    renderOrdersGrid();
+    showAlert('অর্ডার তথ্য আপডেট হয়েছে!');
+}
+
+async function sendToSteadfast(idx) {
+    const s = getSettings();
+    if (!s.steadfast_api_key || !s.steadfast_secret_key) {
+        showAlert("প্রথমে '৯. Steadfast API ও নোট' থেকে API Key ও Secret Key সেভ করুন!", true);
         return;
     }
-    wrap.innerHTML = orders.map(o => `
-        <div class="prod-row-card">
-            <div>
-                <b>${escapeHtmlAttr(o.order_id)}</b> — ${escapeHtmlAttr(o.name)} (${escapeHtmlAttr(o.phone)})<br>
-                <span style="font-size:12.5px; color:#475569;">ঠিকানা: ${escapeHtmlAttr(o.address)} | মোট: ৳ ${o.grand_total} | স্ট্যাটাস: ${escapeHtmlAttr(o.order_status)}</span>
+    const list = getOrders();
+    const ord = list[idx];
+    if (!ord || !confirm('Steadfast Courier-এ পাঠাতে চান?')) return;
+    try {
+        const res = await fetch('https://portal.packzy.com/api/v1/create_order', {
+            method: 'POST',
+            headers: { 'Api-Key': s.steadfast_api_key, 'Secret-Key': s.steadfast_secret_key, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                invoice: ord.order_id,
+                recipient_name: ord.name,
+                recipient_phone: ord.phone,
+                recipient_address: ord.address,
+                cod_amount: parseInt(ord.grand_total, 10) || 0,
+                note: s.steadfast_default_note || ''
+            })
+        });
+        const data = await res.json();
+        if (data.status === 200 && data.consignment) {
+            list[idx].order_status = 'Sent to Courier';
+            list[idx].steadfast_consignment_id = data.consignment.consignment_id;
+            list[idx].steadfast_tracking_code = data.consignment.tracking_code;
+            localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(list));
+            renderOrdersGrid();
+            showAlert(`Steadfast-এ পার্সেল এন্ট্রি হয়েছে! CID: ${data.consignment.consignment_id}`);
+        } else {
+            showAlert('Steadfast এন্ট্রি ব্যর্থ: ' + (data.message || 'Check API Keys'), true);
+        }
+    } catch {
+        showAlert('Steadfast API সংযোগে সমস্যা হয়েছে।', true);
+    }
+}
+
+function openFraudModal(phone) {
+    document.getElementById('fraud-phone-input').value = phone || '';
+    document.getElementById('fraudModal').classList.add('active');
+    if (phone) runFraudCheck();
+}
+
+function runFraudCheck() {
+    const phone = document.getElementById('fraud-phone-input').value.trim();
+    const box = document.getElementById('fraud-result-box');
+    if (!phone) { box.innerHTML = '<b style="color:#d97706;">মোবাইল নম্বর দিন।</b>'; return; }
+    const history = getOrders().filter(o => String(o.phone || '').includes(phone.slice(-10)));
+    const cancelled = history.filter(o => ['cancelled', 'returned'].includes((o.order_status || '').toLowerCase())).length;
+    box.innerHTML = `
+        <div style="font-weight:700; font-size:15px; color:${cancelled > 0 ? '#dc2626' : '#059669'};">
+            ${cancelled > 0 ? 'সতর্কতা: পূর্বে বাতিল অর্ডার আছে' : 'স্বাভাবিক / নিরাপদ কাস্টমার'}
+        </div>
+        <div style="font-size:13px; margin-top:6px;">মোট অর্ডার: <b>${history.length}</b> | বাতিল/রিটার্ন: <b>${cancelled}</b></div>
+    `;
+}
+
+function renderProductsEditor() {
+    const list = getProducts();
+    const wrap = document.getElementById('products-list-container');
+    wrap.innerHTML = list.map((prod, idx) => {
+        const thumb = (prod.images && prod.images[0] && prod.images[0].url) || 'https://offer.dhakaborka.com/wp-content/uploads/2026/09/received_1387280466207370.jpeg';
+        const imgsHtml = (prod.images || []).map(im => `
+            <div class="img-row-item">
+                <input type="text" class="img-col" value="${im.color || ''}" placeholder="কালার">
+                <input type="text" class="img-url" value="${im.url || ''}" placeholder="ছবির লিংক (https://...)">
+                ${currentSession.is_main ? `<button type="button" class="btn-rm-img" onclick="this.parentElement.remove()">✕</button>` : ''}
             </div>
+        `).join('');
+        return `
+            <div class="prod-serial-row" id="prod-row-${idx}" data-search="${(prod.title || '').toLowerCase()}">
+                <div class="prod-row-summary">
+                    <div class="prod-action-stack">
+                        <button type="button" class="prod-icon-btn" onclick="toggleProductBox('prod-row-${idx}')">✏️</button>
+                        ${currentSession.is_main ? `<button type="button" class="prod-icon-btn del" onclick="this.closest('.prod-serial-row').remove()">🗑️</button>` : ''}
+                    </div>
+                    <button type="button" class="prod-name-trigger" onclick="toggleProductBox('prod-row-${idx}')">
+                        <span class="prod-sl-tag">সিরিয়াল #${idx + 1}</span>
+                        <span class="prod-title-text">${prod.title}</span>
+                        <span class="prod-price-mini">৳${prod.numericPrice} <span style="color:#0284c7;">(ক্লিক করে এডিট বক্স খুলুন ▾)</span></span>
+                    </button>
+                    <div><img src="${thumb}" class="prod-thumb-circle"></div>
+                </div>
+                <div class="prod-edit-card">
+                    <div class="prod-card-top-bar">
+                        <b>সিরিয়াল #${idx + 1} — এডিট বক্স</b>
+                        <button type="button" class="btn-collapse-box" onclick="toggleProductBox('prod-row-${idx}', false)">বন্ধ করুন ▴</button>
+                    </div>
+                    <div class="prod-box-section">
+                        <div class="prod-edit-top">
+                            <div class="form-group"><label>প্রোডাক্টের নাম *</label><input type="text" class="p-title" value="${prod.title}"></div>
+                            <div class="form-group"><label>অফার প্রাইস (৳) *</label><input type="number" class="p-price" value="${prod.numericPrice}"></div>
+                            <div class="form-group"><label>রেগুলার প্রাইস (৳) *</label><input type="number" class="p-reg" value="${prod.regularPrice}"></div>
+                        </div>
+                    </div>
+                    <div class="prod-box-section">
+                        <div class="form-group" style="margin-bottom:10px;"><label>সব সাইজ / ভ্যারিয়েন্ট (কমা দিয়ে)</label><input type="text" class="p-vars" value="${(prod.variants || DEFAULT_VARIANTS).join(', ')}"></div>
+                        <label style="font-size:13px; font-weight:700; margin-right:12px;"><input type="checkbox" class="p-hassize" ${prod.hasSize ? 'checked' : ''}> সাইজ চালু</label>
+                        <label style="font-size:13px; font-weight:700;"><input type="checkbox" class="p-hashijab" ${prod.hasHijabAddon ? 'checked' : ''}> হিজাব অ্যাড-অন চালু</label>
+                    </div>
+                    <div class="prod-box-section" style="margin-bottom:0;">
+                        <label style="font-size:13px; font-weight:700; display:block; margin-bottom:8px;">কালার ও ছবির লিংক:</label>
+                        <div class="img-rows-wrap">${imgsHtml}</div>
+                        <button type="button" class="btn-add-img" onclick="addImgRowToBox(this)">+ আরেকটি কালার ও ছবি যোগ করুন</button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function toggleProductBox(rowId, forceOpen) {
+    const target = document.getElementById(rowId);
+    if (!target) return;
+    const next = typeof forceOpen === 'boolean' ? forceOpen : !target.classList.contains('is-open');
+    document.querySelectorAll('.prod-serial-row').forEach(r => r.classList.remove('is-open'));
+    if (next) target.classList.add('is-open');
+}
+
+function filterProductRows() {
+    const q = (document.getElementById('prodSearchInput').value || '').trim().toLowerCase();
+    document.querySelectorAll('.prod-serial-row').forEach(r => {
+        r.style.display = (!q || (r.getAttribute('data-search') || '').includes(q)) ? '' : 'none';
+    });
+}
+
+function addImgRowToBox(btn) {
+    const wrap = btn.previousElementSibling;
+    const div = document.createElement('div');
+    div.className = 'img-row-item';
+    div.innerHTML = `<input type="text" class="img-col" placeholder="কালার"><input type="text" class="img-url" placeholder="ছবির লিংক (https://...)">${currentSession.is_main ? `<button type="button" class="btn-rm-img" onclick="this.parentElement.remove()">✕</button>` : ''}`;
+    wrap.appendChild(div);
+}
+
+function addNewProductCard() {
+    const wrap = document.getElementById('products-list-container');
+    const id = 'prod-row-new-' + Date.now();
+    const div = document.createElement('div');
+    div.className = 'prod-serial-row is-open';
+    div.id = id;
+    div.setAttribute('data-search', 'নতুন প্রোডাক্ট');
+    div.innerHTML = `
+        <div class="prod-row-summary">
+            <div class="prod-action-stack"><button type="button" class="prod-icon-btn" onclick="toggleProductBox('${id}')">✏️</button></div>
+            <button type="button" class="prod-name-trigger" onclick="toggleProductBox('${id}')"><span class="prod-title-text" style="color:#059669;">নতুন প্রোডাক্ট</span></button>
+            <div><img src="https://offer.dhakaborka.com/wp-content/uploads/2026/09/received_1387280466207370.jpeg" class="prod-thumb-circle"></div>
+        </div>
+        <div class="prod-edit-card">
+            <div class="prod-box-section">
+                <div class="prod-edit-top">
+                    <div class="form-group"><label>প্রোডাক্টের নাম *</label><input type="text" class="p-title" placeholder="নতুন বোরকা"></div>
+                    <div class="form-group"><label>অফার প্রাইস (৳) *</label><input type="number" class="p-price" value="799"></div>
+                    <div class="form-group"><label>রেগুলার প্রাইস (৳) *</label><input type="number" class="p-reg" value="1099"></div>
+                </div>
+            </div>
+            <div class="prod-box-section">
+                <div class="form-group" style="margin-bottom:10px;"><label>সাইজ / ভ্যারিয়েন্ট</label><input type="text" class="p-vars" value="৫০ (বডি 44), ৫২ (বডি 46), ৫৪ (বডি 48)"></div>
+                <label style="font-size:13px; font-weight:700; margin-right:12px;"><input type="checkbox" class="p-hassize" checked> সাইজ চালু</label>
+                <label style="font-size:13px; font-weight:700;"><input type="checkbox" class="p-hashijab" checked> হিজাব অ্যাড-অন চালু</label>
+            </div>
+            <div class="prod-box-section" style="margin-bottom:0;">
+                <div class="img-rows-wrap"><div class="img-row-item"><input type="text" class="img-col" value="কালো"><input type="text" class="img-url" placeholder="ছবির লিংক (https://...)"></div></div>
+                <button type="button" class="btn-add-img" onclick="addImgRowToBox(this)">+ আরেকটি কালার ও ছবি যোগ করুন</button>
+            </div>
+        </div>
+    `;
+    wrap.appendChild(div);
+}
+
+function saveAllProducts() {
+    const next = [];
+    document.querySelectorAll('#products-list-container .prod-serial-row').forEach((row, idx) => {
+        const title = row.querySelector('.p-title').value.trim();
+        const numericPrice = parseInt(row.querySelector('.p-price').value, 10) || 799;
+        const regularPrice = parseInt(row.querySelector('.p-reg').value, 10) || numericPrice;
+        const variants = row.querySelector('.p-vars').value.split(',').map(v => v.trim()).filter(Boolean);
+        const hasSize = row.querySelector('.p-hassize').checked;
+        const hasHijabAddon = row.querySelector('.p-hashijab').checked;
+        const images = [];
+        row.querySelectorAll('.img-row-item').forEach(ir => {
+            const url = ir.querySelector('.img-url').value.trim();
+            const color = ir.querySelector('.img-col').value.trim() || 'কালো';
+            if (url) images.push({ color, url });
+        });
+        if (title) {
+            next.push({
+                id: idx + 1,
+                title,
+                numericPrice,
+                regularPrice,
+                hasSize,
+                hasHijabAddon,
+                variants,
+                images: images.length ? images : [{ color: 'কালো', url: 'https://offer.dhakaborka.com/wp-content/uploads/2026/09/received_1387280466207370.jpeg' }]
+            });
+        }
+    });
+    localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(next));
+    renderProductsEditor();
+    refreshStats();
+    showAlert('সকল প্রোডাক্ট, প্রাইস, ভ্যারিয়েন্ট ও ছবির লিংক সেভ হয়েছে!');
+}
+
+function loadSettingsIntoForms() {
+    const s = getSettings();
+    document.getElementById('adm-top-logo').src = s.logo_url;
+    document.getElementById('adm-top-title').textContent = s.site_title;
+
+    document.getElementById('theme-grid-wrap').innerHTML = Object.entries(AVAILABLE_THEMES).map(([k, info]) => `
+        <label class="theme-option-card ${s.active_theme === k ? 'selected' : ''}">
+            <input type="radio" name="adm_theme" value="${k}" ${s.active_theme === k ? 'checked' : ''} onchange="document.querySelectorAll('.theme-option-card').forEach(c => c.classList.toggle('selected', c.querySelector('input').checked))">
+            <span class="theme-swatch" style="background:${info.swatch};"></span>
+            <div><div style="font-weight:700; font-size:14px;">${info.name}</div><small style="color:#64748b;">${info.desc}</small></div>
+        </label>
+    `).join('');
+
+    document.getElementById('set-site-title').value = s.site_title;
+    document.getElementById('set-logo-url').value = s.logo_url;
+    document.getElementById('set-footer-text').value = s.footer_text;
+    document.getElementById('set-footer-link').value = s.footer_link;
+    document.getElementById('set-site-subtitle').value = s.site_subtitle;
+
+    document.getElementById('set-delivery-inside').value = s.delivery_inside;
+    document.getElementById('set-delivery-outside').value = s.delivery_outside;
+    document.getElementById('set-cooldown-mins').value = s.order_cooldown_minutes;
+    document.getElementById('set-free-delivery').checked = !!s.free_delivery_all;
+
+    document.getElementById('set-hotline').value = s.hotline_phone;
+    document.getElementById('set-wa-pay').value = s.whatsapp_url;
+    document.getElementById('set-bkash-num').value = s.bkash_merchant_number;
+    document.getElementById('set-bkash-qr').value = s.bkash_qr_url;
+    document.getElementById('set-fabric-title').value = s.fabric_badge_title;
+    document.getElementById('set-fabric-desc').value = s.fabric_badge_desc;
+
+    document.getElementById('set-fb-pixel').value = s.fb_pixel;
+    document.getElementById('set-gtm-id').value = s.gtm_id;
+    document.getElementById('set-tt-pixel').value = s.tiktok_pixel;
+    document.getElementById('set-snap-pixel').value = s.snapchat_pixel;
+
+    document.getElementById('set-tg-token').value = s.telegram_bot_token;
+    document.getElementById('set-tg-chat').value = s.telegram_chat_id;
+
+    document.getElementById('set-sf-api').value = s.steadfast_api_key;
+    document.getElementById('set-sf-secret').value = s.steadfast_secret_key;
+    document.getElementById('set-admin-pass').value = s.admin_password;
+    document.getElementById('set-sf-note').value = s.steadfast_default_note;
+
+    document.getElementById('soc-wa').value = s.whatsapp_url;
+    document.getElementById('soc-fb').value = s.facebook_url;
+    document.getElementById('soc-yt').value = s.youtube_url;
+    document.getElementById('soc-ig').value = s.instagram_url;
+    document.getElementById('soc-tt').value = s.tiktok_url;
+
+    document.getElementById('pol-terms').value = s.terms_conditions;
+    document.getElementById('pol-return').value = s.return_policy;
+    document.getElementById('pol-about').value = s.about_us;
+
+    renderFaqEditor();
+    renderBlockedIps();
+    renderSubAdmins();
+}
+
+function saveThemeAndBrand() {
+    const s = getSettings();
+    const chosen = document.querySelector('input[name="adm_theme"]:checked');
+    s.active_theme = chosen ? chosen.value : 'theme_crimson';
+    s.site_title = document.getElementById('set-site-title').value.trim() || s.site_title;
+    s.logo_url = document.getElementById('set-logo-url').value.trim();
+    s.footer_text = document.getElementById('set-footer-text').value.trim();
+    s.footer_link = document.getElementById('set-footer-link').value.trim();
+    s.site_subtitle = document.getElementById('set-site-subtitle').value.trim();
+    saveSettingsObj(s);
+    showAlert('থিম, লোগো ও ফুটার সেভ হয়েছে!');
+}
+
+function saveDeliverySettings() {
+    const s = getSettings();
+    s.delivery_inside = parseInt(document.getElementById('set-delivery-inside').value, 10) || 0;
+    s.delivery_outside = parseInt(document.getElementById('set-delivery-outside').value, 10) || 0;
+    s.order_cooldown_minutes = parseInt(document.getElementById('set-cooldown-mins').value, 10) || 0;
+    s.free_delivery_all = document.getElementById('set-free-delivery').checked ? 1 : 0;
+    saveSettingsObj(s);
+    refreshStats();
+    showAlert('ডেলিভারি চার্জ ও কুলডাউন সেভ হয়েছে!');
+}
+
+function savePaymentSettings() {
+    const s = getSettings();
+    s.hotline_phone = document.getElementById('set-hotline').value.trim();
+    s.whatsapp_url = document.getElementById('set-wa-pay').value.trim();
+    s.bkash_merchant_number = document.getElementById('set-bkash-num').value.trim();
+    s.bkash_qr_url = document.getElementById('set-bkash-qr').value.trim();
+    s.fabric_badge_title = document.getElementById('set-fabric-title').value.trim();
+    s.fabric_badge_desc = document.getElementById('set-fabric-desc').value.trim();
+    saveSettingsObj(s);
+    showAlert('হটলাইন, হোয়াটসঅ্যাপ ও পেমেন্ট তথ্য সেভ হয়েছে!');
+}
+
+function renderFaqEditor() {
+    const list = getFaq();
+    document.getElementById('faq-container').innerHTML = list.map((f, i) => `
+        <div class="prod-box-section faq-edit-row" style="background:#f8fafc; margin-bottom:14px;">
+            <div class="form-group" style="margin-bottom:8px;"><label>প্রশ্ন #${i+1}</label><input type="text" class="faq-q" value="${f.q}"></div>
+            <div class="form-group"><label>উত্তর</label><textarea class="faq-a" rows="2">${f.a}</textarea></div>
+            ${currentSession.is_main ? `<button type="button" class="btn-rm-img" style="margin-top:8px;" onclick="this.parentElement.remove()">প্রশ্ন মুছুন</button>` : ''}
         </div>
     `).join('');
 }
 
-window.onload = function() {
-    document.body.className = adminSettings.active_theme || 'theme_crimson';
-    resetProdForm();
-    renderAdminProducts();
-    loadSettingsIntoForm();
-    renderAdminOrders();
-    removeNetlifyBadgeDom();
-};
+function addFaqItem() {
+    const div = document.createElement('div');
+    div.className = 'prod-box-section faq-edit-row';
+    div.style.background = '#f8fafc';
+    div.innerHTML = `<div class="form-group" style="margin-bottom:8px;"><label>নতুন প্রশ্ন</label><input type="text" class="faq-q"></div><div class="form-group"><label>উত্তর</label><textarea class="faq-a" rows="2"></textarea></div><button type="button" class="btn-rm-img" style="margin-top:8px;" onclick="this.parentElement.remove()">প্রশ্ন মুছুন</button>`;
+    document.getElementById('faq-container').appendChild(div);
+}
+
+function saveFaqSettings() {
+    const list = [];
+    document.querySelectorAll('.faq-edit-row').forEach(r => {
+        const q = r.querySelector('.faq-q').value.trim();
+        const a = r.querySelector('.faq-a').value.trim();
+        if (q && a) list.push({ q, a });
+    });
+    localStorage.setItem(STORAGE_KEYS.faq, JSON.stringify(list));
+    showAlert('FAQ প্রশ্ন ও উত্তর আপডেট হয়েছে!');
+}
+
+function savePixelSettings() {
+    const s = getSettings();
+    s.fb_pixel = document.getElementById('set-fb-pixel').value.trim();
+    s.gtm_id = document.getElementById('set-gtm-id').value.trim();
+    s.tiktok_pixel = document.getElementById('set-tt-pixel').value.trim();
+    s.snapchat_pixel = document.getElementById('set-snap-pixel').value.trim();
+    saveSettingsObj(s);
+    showAlert('পিক্সেল ও অ্যানালিটিক্স আইডি সেভ হয়েছে!');
+}
+
+function saveTelegramSettings() {
+    const s = getSettings();
+    s.telegram_bot_token = document.getElementById('set-tg-token').value.trim();
+    s.telegram_chat_id = document.getElementById('set-tg-chat').value.trim();
+    saveSettingsObj(s);
+    showAlert('টেলিগ্রাম বট টোকেন ও চ্যাট আইডি সেভ হয়েছে!');
+}
+
+function saveSteadfastSettings() {
+    const s = getSettings();
+    s.steadfast_api_key = document.getElementById('set-sf-api').value.trim();
+    s.steadfast_secret_key = document.getElementById('set-sf-secret').value.trim();
+    s.admin_password = document.getElementById('set-admin-pass').value.trim() || s.admin_password;
+    s.steadfast_default_note = document.getElementById('set-sf-note').value.trim();
+    saveSettingsObj(s);
+    showAlert('Steadfast API, নোট ও পাসওয়ার্ড সেভ হয়েছে!');
+}
+
+function renderBlockedIps() {
+    const list = getBlockedIps();
+    document.getElementById('blocked-ips-tbody').innerHTML = list.length
+        ? list.map((b, i) => `<tr><td>${i+1}</td><td><b>${b.ip}</b></td><td>${b.reason}</td><td>${currentSession.is_main ? `<button type="button" class="btn-sf" style="background:#059669;" onclick="unblockIp(${i})">Unblock</button>` : 'লক'}</td></tr>`).join('')
+        : '<tr><td colspan="4" style="text-align:center; color:#64748b;">কোনো IP ব্লক করা নেই।</td></tr>';
+}
+
+function addBlockedIp() {
+    const ip = document.getElementById('new-block-ip').value.trim();
+    const reason = document.getElementById('new-block-reason').value.trim() || 'ভুয়া অর্ডার';
+    if (!ip) return;
+    const list = getBlockedIps();
+    list.unshift({ ip, reason });
+    localStorage.setItem(STORAGE_KEYS.blocked_ips, JSON.stringify(list));
+    document.getElementById('new-block-ip').value = '';
+    renderBlockedIps();
+    refreshStats();
+    showAlert(`IP (${ip}) ব্লক করা হয়েছে!`);
+}
+
+function unblockIp(idx) {
+    const list = getBlockedIps();
+    list.splice(idx, 1);
+    localStorage.setItem(STORAGE_KEYS.blocked_ips, JSON.stringify(list));
+    renderBlockedIps();
+    refreshStats();
+    showAlert('IP আনব্লক করা হয়েছে।');
+}
+
+function renderSubAdmins() {
+    const list = getSubAdmins();
+    document.getElementById('sub-admins-tbody').innerHTML = list.length
+        ? list.map((sa, i) => `<tr><td>${i+1}</td><td><b>${sa.username}</b></td><td><span class="badge">এডিট ও সব কাজ (ডিলিট লক)</span></td><td><button type="button" class="btn-del" onclick="removeSubAdmin(${i})">Remove</button></td></tr>`).join('')
+        : '<tr><td colspan="4" style="text-align:center; color:#64748b;">কোনো অতিরিক্ত অ্যাডমিন যুক্ত করা হয়নি।</td></tr>';
+}
+
+function addSubAdmin() {
+    if (!currentSession.is_main) { showAlert('শুধুমাত্র মেইন অ্যাডমিন যোগ করতে পারবেন।', true); return; }
+    const u = document.getElementById('sub-adm-user').value.trim();
+    const p = document.getElementById('sub-adm-pass').value.trim();
+    if (!u || p.length < 4) { showAlert('সঠিক ইউজারনেম ও কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।', true); return; }
+    const list = getSubAdmins();
+    list.push({ username: u, password: p });
+    localStorage.setItem(STORAGE_KEYS.sub_admins, JSON.stringify(list));
+    document.getElementById('sub-adm-user').value = '';
+    document.getElementById('sub-adm-pass').value = '';
+    renderSubAdmins();
+    showAlert(`নতুন অ্যাডমিন (${u}) যুক্ত হয়েছে!`);
+}
+
+function removeSubAdmin(idx) {
+    const list = getSubAdmins();
+    list.splice(idx, 1);
+    localStorage.setItem(STORAGE_KEYS.sub_admins, JSON.stringify(list));
+    renderSubAdmins();
+    showAlert('অ্যাডমিন রিমুভ করা হয়েছে।');
+}
+
+function saveSocialLinks() {
+    const s = getSettings();
+    s.whatsapp_url = document.getElementById('soc-wa').value.trim();
+    s.facebook_url = document.getElementById('soc-fb').value.trim();
+    s.youtube_url = document.getElementById('soc-yt').value.trim();
+    s.instagram_url = document.getElementById('soc-ig').value.trim();
+    s.tiktok_url = document.getElementById('soc-tt').value.trim();
+    saveSettingsObj(s);
+    showAlert('হোয়াটসঅ্যাপ ও সোশ্যাল লিংক সেভ হয়েছে!');
+}
+
+function saveFooterPolicies() {
+    const s = getSettings();
+    s.terms_conditions = document.getElementById('pol-terms').value.trim();
+    s.return_policy = document.getElementById('pol-return').value.trim();
+    s.about_us = document.getElementById('pol-about').value.trim();
+    saveSettingsObj(s);
+    showAlert('ফুটার পলিসি ও এবাউট সেভ হয়েছে!');
+}
+
+function exportAllBackup() {
+    document.getElementById('backup-json-area').value = JSON.stringify({
+        settings: getSettings(),
+        products: getProducts(),
+        faq: getFaq(),
+        orders: getOrders()
+    }, null, 2);
+}
+
+function importAllBackup() {
+    try {
+        const d = JSON.parse(document.getElementById('backup-json-area').value);
+        if (d.settings) localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(d.settings));
+        if (d.products) localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(d.products));
+        if (d.faq) localStorage.setItem(STORAGE_KEYS.faq, JSON.stringify(d.faq));
+        if (d.orders) localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(d.orders));
+        bootDashboard();
+        showAlert('JSON ব্যাকআপ ইমপোর্ট সফল হয়েছে!');
+    } catch {
+        showAlert('সঠিক JSON দিন।', true);
+    }
+}
+
+function bootDashboard() {
+    document.getElementById('login-view').classList.add('hidden');
+    document.getElementById('dashboard-view').classList.remove('hidden');
+    const pill = document.getElementById('role-pill-badge');
+    if (currentSession.is_main) {
+        pill.className = 'role-pill main';
+        pill.textContent = '✓ মেইন অ্যাডমিন (সকল ডিলিট ও এডিট অনুমতি সক্রিয়)';
+    } else {
+        pill.className = 'role-pill sub';
+        pill.textContent = '🔒 এডিট ও সাধারণ পারমিশন (ডিলিট অনুমতি নেই)';
+        document.getElementById('sub-admin-card').classList.add('hidden');
+    }
+    loadSettingsIntoForms();
+    renderProductsEditor();
+    renderOrdersGrid();
+    refreshStats();
+}
+
+try {
+    const savedSess = JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || 'null');
+    if (savedSess && savedSess.name) {
+        currentSession = savedSess;
+        bootDashboard();
+    }
+} catch {}
 </script>
 </body>
 </html>
