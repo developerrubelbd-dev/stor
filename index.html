@@ -8,6 +8,72 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <style>
+        .inline-order-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 11px 14px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary-dark, #be123c);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: opacity 0.2s ease, transform 0.15s ease;
+        }
+        .inline-order-btn:hover {
+            opacity: 0.94;
+            transform: translateY(-1px);
+        }
+        .product-order-drawer {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            text-align: left;
+        }
+        .product-order-drawer.hidden {
+            display: none;
+        }
+        .size-pill-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .size-pill-btn {
+            padding: 5px 11px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .size-pill-btn.active {
+            background: var(--primary-dark, #be123c);
+            color: #ffffff;
+            border-color: var(--primary-dark, #be123c);
+        }
+        .product-drawer-desc {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+            font-size: 13.5px;
+            line-height: 1.65;
+            color: #334155;
+            white-space: pre-line;
+        }
+        .product-drawer-desc-title {
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+    </style>
 </head>
 <body class="theme_crimson">
 
@@ -630,6 +696,22 @@ function generateOrderId() {
     return `DB-${year}${month}${day}-${randomHex}`;
 }
 
+function toggleProductOrderDrawer(prodId) {
+    const drawer = document.getElementById(`order-drawer-${prodId}`);
+    if (!drawer) return;
+    drawer.classList.toggle('hidden');
+}
+
+function selectSizePill(prodId, sizeVal, btnElem) {
+    const sizeSel = document.getElementById(`size-select-${prodId}`);
+    if (sizeSel) sizeSel.value = sizeVal;
+    const drawer = document.getElementById(`order-drawer-${prodId}`);
+    if (drawer) {
+        drawer.querySelectorAll('.size-pill-btn').forEach(b => b.classList.remove('active'));
+    }
+    if (btnElem) btnElem.classList.add('active');
+}
+
 function renderProducts() {
     const grid = document.getElementById('product-grid');
     grid.innerHTML = '';
@@ -669,21 +751,31 @@ function renderProducts() {
             ? prod.variants.map(s => String(s).trim()).filter(Boolean)
             : [];
 
-        let sizeSelectHTML = '';
+        let sizeControlHTML = '';
         if (sizesList.length > 0) {
-            sizeSelectHTML = `
-                <div class="option-group">
+            sizeControlHTML = `
+                <div class="option-group" style="margin-top: 8px;">
                     <label>সাইজ:</label>
-                    <select id="size-select-${prod.id}">
+                    <select id="size-select-${prod.id}" onchange="syncSizePills(${prod.id}, this.value)">
                         ${sizesList.map(v => `<option value="${escapeHtmlAttr(v)}">${escapeHtmlAttr(v)}</option>`).join('')}
                     </select>
+                    <div class="size-pill-group">
+                        ${sizesList.map((v, i) => `
+                            <button type="button" class="size-pill-btn ${i === 0 ? 'active' : ''}" onclick="selectSizePill(${prod.id}, '${escapeHtmlAttr(v)}', this)">${escapeHtmlAttr(v)}</button>
+                        `).join('')}
+                    </div>
                 </div>
             `;
         }
 
         const descText = String(prod.description || '').trim();
         const descHTML = descText
-            ? `<div class="product-desc-text">${escapeHtmlAttr(descText)}</div>`
+            ? `
+                <div class="product-drawer-desc">
+                    <div class="product-drawer-desc-title">বিস্তারিত / Description</div>
+                    <div>${escapeHtmlAttr(descText)}</div>
+                </div>
+            `
             : '';
 
         const card = document.createElement('div');
@@ -697,34 +789,47 @@ function renderProducts() {
                     <div class="thumb-gallery">${thumbHTML}</div>
                 </div>
                 <div class="product-title">${escapeHtmlAttr(prod.title)}</div>
-                ${descHTML}
                 
                 <div class="price-container">
                     <div class="product-price">${formattedOfferPrice}</div>
                     ${regularPrice > numericPrice ? `<div class="original-price">৳ ${formattedRegularPrice}</div>` : ''}
                 </div>
-                
-                <div class="option-row">
-                    <div class="option-group">
-                        <label>কালার:</label>
-                        <select id="color-select-${prod.id}" onchange="syncThumbByColor(${prod.id}, this.value)">
-                            ${imagesList.map((imgObj, i) => `<option value="${escapeHtmlAttr(imgObj.color)}" data-img-idx="${i}">${escapeHtmlAttr(imgObj.color)}</option>`).join('')}
-                        </select>
-                    </div>
-                    ${sizeSelectHTML}
-                </div>
-
-                <div class="option-row">
-                    <div class="option-group">
-                        <label>পরিমাণ:</label>
-                        <input type="number" id="qty-input-${prod.id}" value="1" min="1">
-                    </div>
-                </div>
             </div>
 
-            <button class="add-cart-btn" onclick="addToCart(${prod.id})">কার্টে যোগ করুন</button>
+            <div>
+                <button type="button" class="inline-order-btn" onclick="toggleProductOrderDrawer(${prod.id})">অর্ডার করুন</button>
+
+                <div class="product-order-drawer hidden" id="order-drawer-${prod.id}">
+                    <div class="option-row">
+                        <div class="option-group">
+                            <label>কালার:</label>
+                            <select id="color-select-${prod.id}" onchange="syncThumbByColor(${prod.id}, this.value)">
+                                ${imagesList.map((imgObj, i) => `<option value="${escapeHtmlAttr(imgObj.color)}" data-img-idx="${i}">${escapeHtmlAttr(imgObj.color)}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="option-group">
+                            <label>পরিমাণ:</label>
+                            <input type="number" id="qty-input-${prod.id}" value="1" min="1">
+                        </div>
+                    </div>
+
+                    ${sizeControlHTML}
+
+                    <button type="button" class="add-cart-btn" style="margin-top: 10px;" onclick="addToCart(${prod.id})">কার্টে যোগ করুন</button>
+
+                    ${descHTML}
+                </div>
+            </div>
         `;
         grid.appendChild(card);
+    });
+}
+
+function syncSizePills(prodId, sizeVal) {
+    const drawer = document.getElementById(`order-drawer-${prodId}`);
+    if (!drawer) return;
+    drawer.querySelectorAll('.size-pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.trim() === sizeVal);
     });
 }
 
