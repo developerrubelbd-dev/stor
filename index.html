@@ -452,7 +452,18 @@ function normalizeWhatsappLink(rawVal) {
     return digits ? 'https://wa.me/' + digits : trimmed;
 }
 
+function hideTopAdminControls() {
+    document.querySelectorAll('.top-utility-bar a, .top-utility-bar button').forEach(el => {
+        const txt = (el.textContent || '').trim().toLowerCase();
+        const href = (el.getAttribute('href') || '').toLowerCase();
+        if (txt.includes('অ্যাডমিন') || txt.includes('এডমিন') || txt.includes('admin') || href.includes('admin')) {
+            el.style.display = 'none';
+        }
+    });
+}
+
 function applyDynamicSettings() {
+    hideTopAdminControls();
     document.body.className = settings.active_theme || 'theme_crimson';
     document.title = settings.site_title;
     document.getElementById('ui-site-title').textContent = settings.site_title;
@@ -556,6 +567,10 @@ function enableMediaAndScreenshotProtection() {
 }
 
 function openOrderForm() {
+    if (cart.length === 0) {
+        showAlertModal('সতর্কতা', 'দয়া করে আগে পছন্দের প্রোডাক্টের "অর্ডার করুন" বাটনে ক্লিক করে সাইজ, কালার ও পরিমাণ সিলেক্ট করে কার্টে যোগ করুন।');
+        return;
+    }
     const checkoutSection = document.getElementById('checkout-section');
     const triggerBox = document.getElementById('open-order-trigger-box');
     checkoutSection.classList.remove('hidden');
@@ -576,6 +591,7 @@ function renderCustomerBar() {
             <button class="top-bar-btn btn-customer-auth" onclick="openCustomerAuthModal('login')">🔐 লগইন / সাইন আপ</button>
         `;
     }
+    hideTopAdminControls();
 }
 
 function applyCustomerToOrderForm(customer) {
